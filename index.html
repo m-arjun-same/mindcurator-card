@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindCurator Studio — The Card</title>
+<meta name="description" content="Dinesh Kumar's business card in live 3D — and the studio behind it. Websites, portfolios, stores and AI assistants, built sample-first in Hyderabad for the world.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' rx='2' fill='%23141310'/%3E%3Crect x='3' y='2' width='2' height='4' fill='%23d6b26e'/%3E%3Crect x='2' y='3' width='4' height='2' fill='%23d6b26e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=1">
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <span class="monogram" aria-hidden="true"><i></i><i class="g"></i><i class="o"></i><i></i></span>
+    MindCurator <em>Studio</em>
+  </a>
+  <nav class="nav-links">
+    <a href="#card">The Card</a>
+    <a href="#services">Services</a>
+    <a href="#process">Process</a>
+  </nav>
+  <a class="btn" href="#contact">Start a project <span class="arr">↗</span></a>
+</header>
+
+<main id="top">
+
+  <!-- ═══ HERO — the card, live in 3D ═══ -->
+  <section class="hero">
+    <div class="hero-stage">
+      <canvas id="card3d"></canvas>
+      <div class="hero-fallback" hidden>
+        <img id="fallbackFront" alt="MindCurator Studio business card — front">
+      </div>
+    </div>
+    <div class="hero-copy">
+      <p class="meta">MindCurator Studio — Hyderabad → Worldwide</p>
+      <h1>A card they'll <em>never</em><br>throw away.</h1>
+      <p class="sub">This is my business card — real metal-card craft, rebuilt in live 3D. Tilt it, flip it, scan it. Then imagine what I can build for your business.</p>
+      <div class="hero-ctas">
+        <button class="btn" id="flipBtn" type="button">Flip the card <span class="arr">↻</span></button>
+        <a class="btn ghost" href="#services">See what I build</a>
+      </div>
+      <p class="hint">Move your cursor to tilt · Click the card to flip</p>
+    </div>
+  </section>
+
+  <!-- ═══ MARQUEE ═══ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Business Websites</span><i>✦</i><span>Portfolios</span><i>✦</i><span>Online Stores</span><i>✦</i><span>3D &amp; Motion</span><i>✦</i><span>AI Assistants</span><i>✦</i>
+      <span>Business Websites</span><i>✦</i><span>Portfolios</span><i>✦</i><span>Online Stores</span><i>✦</i><span>3D &amp; Motion</span><i>✦</i><span>AI Assistants</span><i>✦</i>
+    </div>
+  </div>
+
+  <!-- ═══ THE CARD, FLAT ═══ -->
+  <section class="sec flat" id="card">
+    <p class="meta">01 — The Card</p>
+    <h2 class="title">Front. Back. <em>Yours to keep.</em></h2>
+    <div class="flats">
+      <figure>
+        <img id="flatFront" alt="Business card front — DINESH, MindCurator Studio">
+        <figcaption>Front — the portrait, the name</figcaption>
+      </figure>
+      <figure>
+        <img id="flatBack" alt="Business card back — tagline, phone and QR codes">
+        <figcaption>Back — WhatsApp, Instagram, Email. Scan one.</figcaption>
+      </figure>
+    </div>
+    <p class="note">Every code on the back is real. The WhatsApp code starts a chat with me; the email code writes to the studio.</p>
+  </section>
+
+  <!-- ═══ SERVICES ═══ -->
+  <section class="sec services" id="services">
+    <p class="meta">02 — Services</p>
+    <h2 class="title">Get found. Get chosen. <em>Get bought.</em></h2>
+    <ul class="svc-list">
+      <li><span class="idx">/ 01</span><span class="name">Business Websites</span><span class="desc">Found on Google, trusted in seconds</span></li>
+      <li><span class="idx">/ 02</span><span class="name">Portfolios</span><span class="desc">Your work, staged like it matters</span></li>
+      <li><span class="idx">/ 03</span><span class="name">Online Stores</span><span class="desc">Bought from, without friction</span></li>
+      <li><span class="idx">/ 04</span><span class="name">3D &amp; Animated Sites</span><span class="desc">Like this card — nobody forgets them</span></li>
+      <li><span class="idx">/ 05</span><span class="name">AI Assistants</span><span class="desc">Working while you sleep</span></li>
+    </ul>
+  </section>
+
+  <!-- ═══ PROCESS ═══ -->
+  <section class="sec process" id="process">
+    <p class="meta">03 — Process</p>
+    <h2 class="title">How we work <em>together</em></h2>
+    <ol class="steps">
+      <li><span class="no">/ 01</span><h3>Sample first</h3><p>A live sample on your phone before anything full-size. If it doesn't feel right, we don't build it.</p></li>
+      <li><span class="no">/ 02</span><h3>Built in the open</h3><p>You watch it grow on a real link — design, motion and 3D, in my own code.</p></li>
+      <li><span class="no">/ 03</span><h3>Verified live</h3><p>Checked on desktop and phone, side by side with the design. Then it's yours.</p></li>
+    </ol>
+    <p class="price">Business websites from <strong>₹15,000</strong> · Sample first, always · 50% advance, 50% on delivery</p>
+  </section>
+
+  <!-- ═══ CONTACT ═══ -->
+  <footer class="sec contact" id="contact">
+    <p class="meta light">04 — Contact</p>
+    <p class="hello">HELLO</p>
+    <p class="tagline">We curate your business into a website <em>people remember.</em></p>
+    <div class="contact-row">
+      <a class="btn gold" href="https://wa.me/919398359538" target="_blank" rel="noopener">WhatsApp +91 93983 59538 <span class="arr">↗</span></a>
+      <a class="btn pale" href="mailto:themindcuratorstudio@gmail.com">themindcuratorstudio@gmail.com <span class="arr">↗</span></a>
+    </div>
+    <div class="foot-row">
+      <span>© 2026 Merugu Dinesh Kumar — MindCurator Studio, Hyderabad / India</span>
+      <span><a href="https://www.instagram.com/themindcurator_studio" target="_blank" rel="noopener">Instagram</a> · <a href="https://m-arjun-same.github.io/dinesh-pro/" target="_blank" rel="noopener">Portfolio</a></span>
+    </div>
+  </footer>
+
+</main>
+
+<script src="assets/qrcode.js"></script>
+<script type="module" src="card.js?v=1"></script>
+</body>
+</html>
