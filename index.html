@@ -3,181 +3,233 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>MindCurator Studio — The Two Cards</title>
-<meta name="description" content="Reveal intro for the business cards of Dinesh, Founder of MindCurator Studio, and MindCurator Studio, Hyderabad. Websites people remember.">
+<title>MindCurator Studio — Cards Intro</title>
+<meta name="description" content="High-end interactive 3D intro for the business cards of Dinesh and MindCurator Studio, Hyderabad.">
 <style>
-@font-face{font-family:'Instrument Serif';src:url('fonts/instrumentserif-400.woff2') format('woff2');font-weight:400}
-@font-face{font-family:'Instrument Serif';src:url('fonts/instrumentserif-400-italic.woff2') format('woff2');font-style:italic}
+@font-face{font-family:'Instrument Serif';src:url('fonts/instrumentserif-400.woff2') format('woff2')}
 @font-face{font-family:'Schibsted Grotesk';src:url('fonts/schibstedgrotesk-500.woff2') format('woff2');font-weight:500}
-@font-face{font-family:'Schibsted Grotesk';src:url('fonts/schibstedgrotesk-700.woff2') format('woff2');font-weight:700}
 @font-face{font-family:'Schibsted Grotesk';src:url('fonts/schibstedgrotesk-800.woff2') format('woff2');font-weight:800}
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--orange:#f96a00;--paper:#f4f1ec}
-html{scroll-behavior:smooth}
-body{background:#0c0c0d;color:var(--paper);font-family:'Schibsted Grotesk',system-ui,sans-serif;overflow-x:hidden}
-::selection{background:var(--orange);color:#fff}
+body{background:#0e0d0c;color:#f4f1ec;font-family:'Schibsted Grotesk',system-ui,sans-serif;overflow-x:hidden}
+#track{height:720vh}
 #stage{position:fixed;inset:0;z-index:1}
-#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}
-#gate{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(120% 120% at 50% 20%,#1c1c1f 0%,#0c0c0d 60%);text-align:center;padding:24px;transition:transform .9s cubic-bezier(.76,0,.24,1)}
-#gate.open{transform:translateY(-100%);pointer-events:none}
-#gate .kicker{letter-spacing:.35em;font-size:11px;text-transform:uppercase;color:#9a978f}
-#gate h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98}
-#gate h1 em{color:var(--orange)}
-#gate p{color:#b9b6ae;max-width:440px;font-size:15px;line-height:1.55}
-#enterBtn{margin-top:8px;background:var(--orange);color:#fff;border:0;border-radius:999px;padding:16px 38px;font:700 15px 'Schibsted Grotesk',sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 12px 40px rgba(249,106,0,.35)}
-header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;pointer-events:none}
-header .word{font-family:'Instrument Serif',serif;font-size:22px}
-header .word span{color:var(--orange)}
-header nav{display:flex;gap:8px;pointer-events:auto}
-header nav button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--paper);border-radius:999px;padding:8px 14px;font:700 12px 'Schibsted Grotesk',sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
-header nav button.on{background:var(--orange);border-color:var(--orange);color:#fff}
-#hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:20;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#cfccc4;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:999px;white-space:nowrap}
-main{position:relative;z-index:10}
-.chapter{min-height:100svh;display:flex;align-items:flex-end;padding:0 22px 84px;pointer-events:none}
-.chapter .card-text{max-width:520px;background:rgba(10,10,11,.55);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:22px 24px;backdrop-filter:blur(10px);opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
-.chapter.in .card-text{opacity:1;transform:none}
-.chapter .num{color:var(--orange);font-weight:800;font-size:12px;letter-spacing:.3em}
-.chapter h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,6vw,54px);line-height:1.02;margin:8px 0 10px}
-.chapter p{color:#cfccc4;font-size:15px;line-height:1.6}
-.chapter .actions{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
-.chapter .actions a,.chapter .actions button{background:var(--paper);color:#111;text-decoration:none;border:0;border-radius:999px;padding:11px 18px;font:700 13px 'Schibsted Grotesk',sans-serif;cursor:pointer}
-.chapter .actions a.ghost,.chapter .actions button.ghost{background:transparent;color:var(--paper);border:1px solid rgba(255,255,255,.3)}
-.chapter ul{list-style:none;margin-top:10px;display:grid;gap:6px;color:#cfccc4;font-size:14px}
-.chapter ul b{color:var(--orange);margin-right:8px}
-#fallback{display:none;padding:110px 18px 60px;position:relative;z-index:10}
+#stage canvas{display:block;touch-action:pan-y;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(90% 75% at 50% 42%,transparent 55%,rgba(0,0,0,.5) 100%)}
+/* loader */
+#loader{position:fixed;inset:0;z-index:50;background:#0e0d0c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .8s,visibility .8s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .word{font-family:'Instrument Serif',serif;font-size:clamp(34px,7vw,58px)}
+#loader .word span{color:#f96a00}
+#loader .bar{width:min(280px,70vw);height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
+#loader .bar i{display:block;height:100%;width:0%;background:#f96a00;transition:width .3s}
+#loader .pct{font-size:11px;letter-spacing:.35em;color:#9a978f}
+/* minimal chrome — no content, just the intro */
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;padding:20px 24px;pointer-events:none;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#b9b6ae}
+header .word{font-family:'Instrument Serif',serif;font-size:20px;letter-spacing:0;text-transform:none;color:#f4f1ec}
+header .word span{color:#f96a00}
+#hud{position:fixed;left:0;right:0;bottom:22px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#beat{font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:#e8e5de}
+#beat b{color:#f96a00;font-weight:800}
+#progress{width:min(300px,60vw);height:2px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
+#progress i{display:block;height:100%;width:0%;background:#f96a00}
+#hint{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#8f8c85}
+#fallback{display:none;position:relative;z-index:5;padding:90px 18px 50px}
 #fallback.show{display:block}
-.flip{perspective:1200px;max-width:560px;margin:0 auto 28px;aspect-ratio:1.75;cursor:pointer}
+.flip{perspective:1200px;max-width:560px;margin:0 auto 26px;aspect-ratio:1.75;cursor:pointer}
 .flip .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s}
 .flip.flipped .in{transform:rotateY(180deg)}
 .flip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;backface-visibility:hidden}
 .flip img.b{transform:rotateY(180deg)}
-#fallback h2{font-family:'Instrument Serif',serif;font-weight:400;text-align:center;margin:26px 0 14px;font-size:34px}
-footer{position:relative;z-index:10;text-align:center;padding:26px;color:#8f8c85;font-size:13px}
-@media(max-width:640px){.chapter{padding:0 14px 96px}header .word{font-size:18px}header nav button{padding:7px 10px}}
 </style>
 </head>
 <body>
-<div id="stage" aria-hidden="true"></div>
-<div id="gate">
-  <div class="kicker">MindCurator Studio · Hyderabad</div>
-  <h1>Two cards.<br><em>One studio.</em></h1>
-  <p>The reveal intro for the business card of <strong>Dinesh</strong> — Founder, MindCurator Studio — and the business card of <strong>MindCurator Studio</strong> itself. Scroll to reveal each one, tap a card to flip it.</p>
-  <button id="enterBtn">Reveal the cards</button>
+<div id="track"></div>
+<div id="stage"></div>
+<div id="vignette"></div>
+
+<div id="loader"><div class="word">Mind<span>Curator</span></div><div class="bar"><i id="loadFill"></i></div><div class="pct" id="loadPct">0%</div></div>
+
+<header><div class="word">Mind<span>Curator</span> Studio</div><div>Hyderabad / India</div></header>
+
+<div id="hud">
+  <div id="beat"><b>01</b>&nbsp; The Reveal</div>
+  <div id="progress"><i id="progFill"></i></div>
+  <div id="hint">Scroll · Drag to spin · Tap a card to flip</div>
 </div>
-<header>
-  <div class="word">Mind<span>Curator</span> Studio</div>
-  <nav><button data-go="0" class="on">Both</button><button data-go="1">Dinesh</button><button data-go="2">Studio</button><button data-go="3">Details</button></nav>
-</header>
-<main id="chapters">
-  <section class="chapter" data-ch="0"><div class="card-text">
-    <div class="num">01 — THE REVEAL</div><h2>Websites people remember.</h2>
-    <p>Two cards floating in one studio space. The silver card is the founder. The orange card is the studio. Scroll — each card steps forward and turns over.</p>
-    <div class="actions"><button data-flip="both">Flip both cards</button></div>
-  </div></section>
-  <section class="chapter" data-ch="1"><div class="card-text">
-    <div class="num">02 — THE FOUNDER CARD</div><h2>Dinesh</h2>
-    <p>Silver card. Colour portrait front with DINESH / MindCurator Studio. Turn it over: the tagline, Hyderabad, phone — and three QR codes for WhatsApp, Instagram and email.</p>
-    <ul><li><b>P</b>+91 93983 59538</li><li><b>E</b>themindcuratorstudio@gmail.com</li><li><b>I</b>@themindcurator_studio</li></ul>
-    <div class="actions"><button data-flip="dinesh">Flip Dinesh's card</button><a class="ghost" href="https://wa.me/919398359538" target="_blank" rel="noopener">WhatsApp</a></div>
-  </div></section>
-  <section class="chapter" data-ch="2"><div class="card-text">
-    <div class="num">03 — THE STUDIO CARD</div><h2>MindCurator Studio</h2>
-    <p>Orange front, script wordmark, STUDIO in white. Black back: Merugu Dinesh Kumar, Founder — MindCurator Studio, with phone, email, Instagram and Hyderabad / India.</p>
-    <ul><li><b>P</b>+91 93983 59538</li><li><b>E</b>themindcuratorstudio@gmail.com</li><li><b>I</b>@themindcurator_studio</li><li><b>A</b>Hyderabad / India</li></ul>
-    <div class="actions"><button data-flip="studio">Flip the studio card</button><a class="ghost" href="https://instagram.com/themindcurator_studio" target="_blank" rel="noopener">Instagram</a></div>
-  </div></section>
-  <section class="chapter" data-ch="3"><div class="card-text">
-    <div class="num">04 — SAY HELLO</div><h2>We curate your business into a website people remember.</h2>
-    <p>Web Designer · Portfolios · Business Websites. Start with a free sample — see it first, pay only if you love it.</p>
-    <div class="actions"><a href="https://wa.me/919398359538?text=Hi%20MindCurator%20Studio%2C%20I%20want%20a%20website" target="_blank" rel="noopener">WhatsApp</a><a class="ghost" href="mailto:themindcuratorstudio@gmail.com">Email</a><a class="ghost" href="tel:+919398359538">Call</a></div>
-  </div></section>
-</main>
+
 <div id="fallback">
-  <h2>Dinesh — tap to flip</h2>
   <div class="flip" onclick="this.classList.toggle('flipped')"><div class="in"><img src="assets/cards/dinesh-front.jpg" alt="Dinesh card front"><img class="b" src="assets/cards/dinesh-back.jpg" alt="Dinesh card back"></div></div>
-  <h2>MindCurator Studio — tap to flip</h2>
   <div class="flip" onclick="this.classList.toggle('flipped')"><div class="in"><img src="assets/cards/studio-front.jpg" alt="Studio card front"><img class="b" src="assets/cards/studio-back.jpg" alt="Studio card back"></div></div>
 </div>
-<div id="hint">Scroll to reveal · Move to tilt · Tap a card to flip</div>
-<footer>MindCurator Studio · Hyderabad / India · Websites people remember</footer>
+
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
 const stageEl = document.getElementById('stage');
 let renderer;
-try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'}); }
-catch(e){ document.getElementById('fallback').classList.add('show'); stageEl.remove(); document.getElementById('chapters').style.display='none'; throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(innerWidth,innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+try { renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, powerPreference:'high-performance' }); }
+catch(e){ document.getElementById('fallback').classList.add('show'); document.getElementById('loader').classList.add('done'); stageEl.remove(); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 stageEl.appendChild(renderer.domElement);
-const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0c0c0d,12,26);
-const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, .1, 100); camera.position.set(0,0,11);
-scene.add(new THREE.AmbientLight(0xffffff,.55));
-const key = new THREE.DirectionalLight(0xffffff,2.2); key.position.set(4,6,7); scene.add(key);
-const rim = new THREE.DirectionalLight(0xf96a00,1.5); rim.position.set(-6,2,-4); scene.add(rim);
-const fill = new THREE.PointLight(0xbfd4ff,18,30); fill.position.set(0,-4,5); scene.add(fill);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0e0d0c, 13, 27);
+const camera = new THREE.PerspectiveCamera(36, innerWidth/innerHeight, .1, 100);
+camera.position.set(0, .2, 11.5);
+
+/* ---- procedural studio environment (softbox panels -> PMREM), Obverse method ---- */
+{
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x141210);
+  const panel = (w,h,c,x,y,z,intensity) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({ color:new THREE.Color(c).multiplyScalar(intensity) }));
+    m.position.set(x,y,z); m.lookAt(0,0,0); envScene.add(m);
+  };
+  panel(9,4,0xffffff, 0,6,4, 6);        // top softbox
+  panel(5,7,0xfff1dd, -7,1,2, 3.2);     // warm left wall
+  panel(5,7,0xdfe8ff, 7,1,2, 2.6);      // cool right wall
+  panel(10,3,0xf96a00, 0,-5,3, 1.1);    // orange floor bounce
+  panel(12,6,0xffffff, 0,1,-7, 1.4);    // back wall
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(envScene, .04).texture;
+  scene.environmentIntensity = .9;
+}
+
+/* lights + soft shadows */
+scene.add(new THREE.AmbientLight(0xffffff, .35));
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(4,7,6); scene.add(key);
+const rim = new THREE.DirectionalLight(0xf96a00, 1.6); rim.position.set(-6,2,-5); scene.add(rim);
+
+/* dust field */
 let dust;
-{ const n=420, pos=new Float32Array(n*3);
-  for(let i=0;i<n;i++){ pos[i*3]=(Math.random()-.5)*22; pos[i*3+1]=(Math.random()-.5)*13; pos[i*3+2]=-4-Math.random()*7; }
-  const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
-  dust = new THREE.Points(g, new THREE.PointsMaterial({color:0xf96a00,size:.045,transparent:true,opacity:.55})); scene.add(dust); }
-function cardTexture(url){ return new Promise((res,rej)=>{ const img=new Image();
-  img.onload=()=>{ const c=document.createElement('canvas'); c.width=1024; c.height=600; const x=c.getContext('2d');
-    x.beginPath(); x.roundRect(0,0,1024,600,54); x.clip(); x.drawImage(img,0,0,1024,600);
-    const s=x.createLinearGradient(0,0,1024,600); s.addColorStop(0,'rgba(255,255,255,.14)'); s.addColorStop(.45,'rgba(255,255,255,0)'); s.addColorStop(1,'rgba(0,0,0,.10)');
-    x.fillStyle=s; x.fillRect(0,0,1024,600);
-    const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=renderer.capabilities.getMaxAnisotropy(); res(t); };
-  img.onerror=rej; img.src=url; }); }
-function makeCard(front,back,edge){ const group=new THREE.Group(); const W=3.55,H=2.08,D=.055;
-  group.add(new THREE.Mesh(new RoundedBoxGeometry(W,H,D,5,.055), new THREE.MeshPhysicalMaterial({color:edge,metalness:.65,roughness:.32,clearcoat:.7,clearcoatRoughness:.25})));
-  const geo=new THREE.PlaneGeometry(W-.015,H-.015), mat=map=>new THREE.MeshPhysicalMaterial({map,metalness:.12,roughness:.38,clearcoat:.8,clearcoatRoughness:.2});
-  const f=new THREE.Mesh(geo,mat(front)); f.position.z=D/2+.002; group.add(f);
-  const b=new THREE.Mesh(geo,mat(back)); b.position.z=-D/2-.002; b.rotation.y=Math.PI; group.add(b);
-  group.userData={flip:0,flipTarget:0}; scene.add(group); return group; }
-const [dF,dB,sF,sB]=await Promise.all([cardTexture('assets/cards/dinesh-front.jpg'),cardTexture('assets/cards/dinesh-back.jpg'),cardTexture('assets/cards/studio-front.jpg'),cardTexture('assets/cards/studio-back.jpg')]);
-const dinesh=makeCard(dF,dB,0xb9b9be), studio=makeCard(sF,sB,0x1a1a1a), cards=[dinesh,studio];
-const narrow=()=>innerWidth<700;
-function poses(ch){ const n=narrow();
-  if(ch===0) return n?[{x:0,y:1.45,z:0,r:0},{x:0,y:-1.55,z:0,r:0}]:[{x:-1.2,y:.95,z:0,r:.14},{x:2.9,y:.95,z:0,r:-.14}];
-  if(ch===1) return n?[{x:0,y:.75,z:2.2,r:Math.PI},{x:0,y:-2.6,z:-2,r:0}]:[{x:1.15,y:.55,z:1.6,r:Math.PI},{x:3.6,y:-.6,z:-3,r:-.3}];
-  if(ch===2) return n?[{x:0,y:-2.6,z:-2,r:0},{x:0,y:.75,z:2.2,r:Math.PI}]:[{x:-3.6,y:-.6,z:-3,r:.3},{x:1.15,y:.55,z:1.6,r:Math.PI}];
-  return n?[{x:0,y:1.9,z:-1.5,r:0},{x:0,y:-.4,z:-1.5,r:0}]:[{x:-2.3,y:1.5,z:-1.2,r:.2},{x:2.3,y:1.5,z:-1.2,r:-.2}]; }
-let chapter=0;
-const chapterEls=[...document.querySelectorAll('.chapter')], navBtns=[...document.querySelectorAll('header nav button')];
-new IntersectionObserver(es=>{ es.forEach(e=>{ e.target.classList.toggle('in',e.isIntersecting);
-  if(e.isIntersecting){ chapter=+e.target.dataset.ch; navBtns.forEach((b,i)=>b.classList.toggle('on',i===chapter)); } }); },{threshold:.55})
-  .observe && chapterEls.forEach(el=>new IntersectionObserver(es=>{es.forEach(e=>{e.target.classList.toggle('in',e.isIntersecting); if(e.isIntersecting){chapter=+e.target.dataset.ch; navBtns.forEach((b,i)=>b.classList.toggle('on',i===chapter));}});},{threshold:.55}).observe(el));
-navBtns.forEach((b,i)=>b.addEventListener('click',()=>chapterEls[i].scrollIntoView({behavior:'smooth'})));
-document.querySelectorAll('[data-flip]').forEach(btn=>btn.addEventListener('click',()=>{ const w=btn.dataset.flip;
-  if(w==='both'||w==='dinesh') dinesh.userData.flipTarget+=Math.PI;
-  if(w==='both'||w==='studio') studio.userData.flipTarget+=Math.PI; }));
-let tiltX=0,tiltY=0;
-addEventListener('pointermove',e=>{ tiltY=(e.clientX/innerWidth-.5)*.5; tiltX=(e.clientY/innerHeight-.5)*.35; });
-const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let downAt=0,downX=0;
-renderer.domElement.addEventListener('pointerdown',e=>{ downAt=performance.now(); downX=e.clientX; });
-renderer.domElement.addEventListener('pointerup',e=>{ if(performance.now()-downAt>260||Math.abs(e.clientX-downX)>8) return;
-  ptr.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ptr,camera);
-  const hit=ray.intersectObjects(cards,true)[0];
-  if(hit){ let g=hit.object; while(g.parent&&!cards.includes(g)) g=g.parent; g.userData.flipTarget+=Math.PI; } });
-let revealed=false,revealT=0;
-document.getElementById('enterBtn').addEventListener('click',()=>{ document.getElementById('gate').classList.add('open'); revealed=true; });
-const clock=new THREE.Clock();
-(function tick(){ requestAnimationFrame(tick); const t=clock.getElapsedTime();
-  if(revealed) revealT=Math.min(1,revealT+.025);
-  const ease=1-Math.pow(1-revealT,3), P=poses(chapter);
-  cards.forEach((card,i)=>{ const p=P[i],u=card.userData;
-    card.position.x+=(p.x-card.position.x)*.09;
-    card.position.y+=(p.y-(1-ease)*7+Math.sin(t*1.1+i*2.1)*.07-card.position.y)*.09;
-    card.position.z+=(p.z-card.position.z)*.09;
-    u.flip+=(u.flipTarget-u.flip)*.09;
-    card.rotation.y+=((p.r+u.flip+tiltY*.7+Math.sin(t*.5+i)*.03)-card.rotation.y)*.06;
-    card.rotation.x+=((tiltX*.6+Math.cos(t*.4+i)*.02)-card.rotation.x)*.06;
-    card.rotation.z=Math.sin(t*.6+i*1.7)*.015; });
-  dust.rotation.y=t*.012; renderer.render(scene,camera); })();
-addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+{ const n = innerWidth<700?220:460, pos = new Float32Array(n*3);
+  for (let i=0;i<n;i++){ pos[i*3]=(Math.random()-.5)*24; pos[i*3+1]=(Math.random()-.5)*14; pos[i*3+2]=-3-Math.random()*8; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  dust = new THREE.Points(g, new THREE.PointsMaterial({ color:0xf9a35c, size:.05, transparent:true, opacity:.5, depthWrite:false }));
+  scene.add(dust); }
+
+/* ---- cards ---- */
+const loadFill = document.getElementById('loadFill'), loadPct = document.getElementById('loadPct');
+let loaded = 0;
+function cardTexture(url){ return new Promise((res,rej)=>{ const img = new Image();
+  img.onload = () => { loaded++; loadFill.style.width = (loaded/4*100)+'%'; loadPct.textContent = Math.round(loaded/4*100)+'%';
+    const c = document.createElement('canvas'); c.width = 2048; c.height = 1200; const x = c.getContext('2d');
+    x.beginPath(); x.roundRect(0,0,2048,1200,108); x.clip(); x.drawImage(img,0,0,2048,1200);
+    const s = x.createLinearGradient(0,0,2048,1200);
+    s.addColorStop(0,'rgba(255,255,255,.13)'); s.addColorStop(.45,'rgba(255,255,255,0)'); s.addColorStop(1,'rgba(0,0,0,.10)');
+    x.fillStyle = s; x.fillRect(0,0,2048,1200);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy(); res(t); };
+  img.onerror = rej; img.src = url; }); }
+
+function makeCard(front, back, edge){
+  const group = new THREE.Group(); const W = 3.6, H = 2.11, D = .06;
+  const body = new THREE.Mesh(new RoundedBoxGeometry(W,H,D,6,.06),
+    new THREE.MeshPhysicalMaterial({ color:edge, metalness:.85, roughness:.28, clearcoat:1, clearcoatRoughness:.18, envMapIntensity:1.2 }));
+  group.add(body);
+  const geo = new THREE.PlaneGeometry(W-.015, H-.015);
+  const mat = map => new THREE.MeshPhysicalMaterial({ map, metalness:.25, roughness:.34, clearcoat:1, clearcoatRoughness:.12, envMapIntensity:1.05 });
+  const f = new THREE.Mesh(geo, mat(front)); f.position.z = D/2+.002; group.add(f);
+  const b = new THREE.Mesh(geo, mat(back)); b.position.z = -D/2-.002; b.rotation.y = Math.PI; group.add(b);
+  group.userData = { flip:0, flipTarget:0 };
+  scene.add(group); return group;
+}
+const [dF,dB,sF,sB] = await Promise.all([
+  cardTexture('assets/cards/dinesh-front.jpg'), cardTexture('assets/cards/dinesh-back.jpg'),
+  cardTexture('assets/cards/studio-front.jpg'), cardTexture('assets/cards/studio-back.jpg')]);
+const dinesh = makeCard(dF,dB,0xc9c9ce), studio = makeCard(sF,sB,0x232323), cards = [dinesh, studio];
+document.getElementById('loader').classList.add('done');
+
+/* ---- scroll-scrubbed choreography (Obverse-style smoothed u) ---- */
+const K = (t,x,y,z,ry,rz=0,s=1) => ({t,x,y,z,ry,rz,s});
+const narrow = () => innerWidth < 700;
+function tracks(){
+  if (narrow()) return [
+    [K(0,0,1.55,0,.15), K(.30,0,1.55,0,.15), K(.46,0,.35,2.1,Math.PI), K(.62,0,1.55,0,Math.PI*2), K(.78,0,1.55,-2.5,Math.PI*2), K(.90,0,1.55,-2.5,Math.PI*2), K(1,0,.95,.5,Math.PI*2+.35,-.05,.88)],
+    [K(0,0,-1.7,0,-.15), K(.30,0,-1.7,0,-.15), K(.46,0,-1.7,-2.5,0), K(.62,0,-1.7,0,0), K(.78,0,.35,2.1,Math.PI), K(.90,0,-1.7,0,Math.PI*2), K(1,0,-1.15,.1,Math.PI*2-.35,.05,.88)]
+  ];
+  return [
+    [K(0,-2.05,.1,0,.16), K(.30,-2.05,.1,0,.16), K(.46,0,.15,2.1,Math.PI), K(.62,-2.05,.1,0,Math.PI*2), K(.78,-2.05,.1,-2.6,Math.PI*2), K(.90,-2.05,.1,-2.6,Math.PI*2), K(1,-1.1,.15,.7,Math.PI*2+.38,-.055)],
+    [K(0,2.05,.1,0,-.16), K(.30,2.05,.1,-2.6,-.16), K(.46,2.05,.1,-2.6,0), K(.62,2.05,.1,0,0), K(.78,0,.15,2.1,Math.PI), K(.90,2.05,.1,0,Math.PI*2), K(1,1.1,-.05,.25,Math.PI*2-.38,.055)]
+  ];
+}
+const smoother = x => x*x*x*(x*(x*6-15)+10);
+function sample(track, p){
+  if (p <= track[0].t) return track[0];
+  for (let i=1;i<track.length;i++){
+    if (p <= track[i].t){
+      const a = track[i-1], b = track[i], u = smoother((p-a.t)/(b.t-a.t));
+      const L = (ka,kb) => ka+(kb-ka)*u;
+      return { x:L(a.x,b.x), y:L(a.y,b.y), z:L(a.z,b.z), ry:L(a.ry,b.ry), rz:L(a.rz,b.rz), s:L(a.s,b.s) };
+    }
+  }
+  return track[track.length-1];
+}
+const beats = [[0,'01','The Reveal'],[.34,'02','Dinesh — Founder'],[.66,'03','MindCurator Studio'],[.92,'04','The Pair']];
+const beatEl = document.getElementById('beat'), progFill = document.getElementById('progFill');
+let lastBeat = '';
+
+/* ---- interaction: tilt, drag-spin, tap-flip ---- */
+let tiltX = 0, tiltY = 0, spin = 0, spinVel = 0, dragging = false, lastX = 0, downAt = 0, downX = 0;
+addEventListener('pointermove', e => {
+  tiltY = (e.clientX/innerWidth - .5); tiltX = (e.clientY/innerHeight - .5);
+  if (dragging){ spinVel = (e.clientX - lastX) * .00045; spin += (e.clientX - lastX) * .006; }
+  lastX = e.clientX;
+});
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown', e => { dragging = true; downAt = performance.now(); downX = e.clientX; lastX = e.clientX; });
+addEventListener('pointerup', e => {
+  if (!dragging) return; dragging = false;
+  if (performance.now()-downAt < 260 && Math.abs(e.clientX-downX) < 8){
+    ptr.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObjects(cards, true)[0];
+    if (hit){ let g = hit.object; while (g.parent && !cards.includes(g)) g = g.parent; g.userData.flipTarget += Math.PI; }
+  }
+});
+
+/* ---- main loop: intro land + smoothed scroll u + idle float ---- */
+const introStart = performance.now();
+let u = 0;
+const clock = new THREE.Clock();
+(function tick(){
+  requestAnimationFrame(tick);
+  const t = clock.getElapsedTime();
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const target = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+  u += (target - u) * .11;                                    // smoothed scroll, Obverse-style
+  spin += spinVel; spinVel *= .94; if (!dragging) spin *= .985;
+  const intro = Math.min(1, (performance.now()-introStart)/1700);
+  const ie = 1 - Math.pow(1-intro, 3);                        // easeOutCubic land
+  const TR = tracks();
+  cards.forEach((card, i) => {
+    const p = sample(TR[i], u), ud = card.userData;
+    ud.flip += (ud.flipTarget - ud.flip) * .085;
+    card.position.set(p.x, p.y - (1-ie)*8.5 + Math.sin(t*1.15 + i*2.2)*.07, p.z);
+    card.rotation.set(
+      tiltX*.35 + (1-ie)*.55 + Math.cos(t*.45+i)*.02,
+      p.ry + ud.flip + spin + tiltY*.55 + Math.sin(t*.5+i)*.03,
+      p.rz + Math.sin(t*.6+i*1.7)*.014);
+    card.scale.setScalar(p.s);
+  });
+  dust.rotation.y = t*.012;
+  camera.position.x += ((tiltY*.5) - camera.position.x) * .04;
+  camera.position.y += ((.2 - tiltX*.35) - camera.position.y) * .04;
+  camera.lookAt(0,0,0);
+  progFill.style.width = (u*100)+'%';
+  const beat = beats.reduce((acc,b) => u >= b[0] ? b : acc, beats[0]);
+  if (beat[2] !== lastBeat){ lastBeat = beat[2]; beatEl.innerHTML = '<b>'+beat[1]+'</b>&nbsp; '+beat[2]; }
+  renderer.render(scene, camera);
+})();
+addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 </script>
 </body>
 </html>
