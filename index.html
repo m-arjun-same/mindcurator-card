@@ -47,6 +47,15 @@ header .loc{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:#6d
 #beat .dash{width:56px;height:1px;background:var(--ink);align-self:center;position:relative;overflow:hidden}
 #beat .dash i{position:absolute;inset:0;background:var(--orange);transform-origin:left}
 #hint{position:fixed;right:24px;bottom:24px;z-index:10;font-family:var(--mono);font-size:10px;letter-spacing:.26em;color:#6d675c;pointer-events:none;text-transform:uppercase}
+/* custom cursor — reference style: labelled circle follower */
+#cursor{position:fixed;z-index:60;width:34px;height:34px;border:1.5px solid var(--orange);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none;align-items:center;justify-content:center;transition:width .25s,height .25s,background .25s}
+#cursor span{font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:#fff;opacity:0;transition:opacity .2s}
+#cursor.big{width:64px;height:64px;background:var(--orange);border-color:var(--orange)}
+#cursor.big span{opacity:1}
+@media(pointer:fine){body,a,button{cursor:none}#cursor{display:flex}}
+#coinMsg{position:fixed;left:24px;bottom:76px;z-index:10;background:#fff;border:1px solid rgba(23,20,16,.16);border-radius:999px;padding:10px 18px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;pointer-events:none;box-shadow:0 10px 30px rgba(23,20,16,.12)}
+#coinMsg.show{opacity:1;transform:none}
+#coinMsg b{color:var(--orange)}
 #fallback{display:none;position:relative;z-index:5;padding:90px 18px 50px}
 #fallback.show{display:block}
 .flip{perspective:1200px;max-width:560px;margin:0 auto 26px;aspect-ratio:1.75;cursor:pointer}
@@ -76,7 +85,9 @@ header .loc{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:#6d
 <header><div class="word">MIND<span>CURATOR</span> STUDIO</div><div class="loc">HYDERABAD / INDIA</div></header>
 
 <div id="hud"><div id="beat"><span class="no">№ <span id="beatNo">01</span></span><span class="dash"><i id="progFill"></i></span><span class="lbl" id="beatLbl">THE REVEAL</span></div></div>
-<div id="hint">Scroll · Drag to spin · Tap a card to flip</div>
+<div id="hint">Scroll · Drag the cards · Click a coin to flip it</div>
+<div id="cursor"><span id="cursorLbl">DRAG</span></div>
+<div id="coinMsg"></div>
 
 <div id="fallback">
   <div class="flip" onclick="this.classList.toggle('flipped')"><div class="in"><img src="assets/cards/dinesh-front.jpg" alt="Dinesh card front"><img class="b" src="assets/cards/dinesh-back.jpg" alt="Dinesh card back"></div></div>
@@ -176,6 +187,15 @@ function cardTexture(url){ return new Promise((res,rej)=>{ const img = new Image
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy(); res(t); };
   img.onerror = rej; img.src = url; }); }
+function holoTexture(){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 300; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0,0,512,0);
+  g.addColorStop(.18,'rgba(0,0,0,0)'); g.addColorStop(.38,'rgba(255,0,140,.5)'); g.addColorStop(.5,'rgba(255,210,0,.55)');
+  g.addColorStop(.62,'rgba(0,255,190,.5)'); g.addColorStop(.74,'rgba(40,90,255,.5)'); g.addColorStop(.92,'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0,0,512,300);
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
+}
+const holoBase = holoTexture();
 function makeCard(front, back, edge){
   const group = new THREE.Group(); const W = 3.6, H = 2.11, D = .06;
   group.add(new THREE.Mesh(new RoundedBoxGeometry(W,H,D,6,.06),
@@ -184,7 +204,12 @@ function makeCard(front, back, edge){
   const mat = map => new THREE.MeshPhysicalMaterial({ map, metalness:.22, roughness:.36, clearcoat:1, clearcoatRoughness:.14, envMapIntensity:1 });
   const f = new THREE.Mesh(geo, mat(front)); f.position.z = D/2+.002; group.add(f);
   const b = new THREE.Mesh(geo, mat(back)); b.position.z = -D/2-.002; b.rotation.y = Math.PI; group.add(b);
-  group.userData = { flip:0, flipTarget:0, shadow: blobShadow() };
+  /* holographic light sweep — the reference card's rainbow band */
+  const holoTex = holoBase.clone(); holoTex.needsUpdate = true;
+  const holoMat = new THREE.MeshBasicMaterial({ map:holoTex, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
+  const hf = new THREE.Mesh(geo, holoMat); hf.position.z = D/2+.005; group.add(hf);
+  const hb = new THREE.Mesh(geo, holoMat); hb.position.z = -D/2-.005; hb.rotation.y = Math.PI; group.add(hb);
+  group.userData = { flip:0, flipTarget:0, shadow: blobShadow(), holoTex, holoMat };
   scene.add(group); return group;
 }
 const [dF,dB,sF,sB] = await Promise.all([
@@ -211,14 +236,22 @@ function knurl(){
   for (let i=0;i<32;i++) x.fillRect(i*8, 0, 3, 32);
   const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.x = 4; return t;
 }
-function makeCoin(face, sideColor){
+function makeCoin(face, sideColor, orbitColor){
   const side = new THREE.MeshPhysicalMaterial({ color:sideColor, metalness:1, roughness:.3, bumpMap:knurl(), bumpScale:.6, envMapIntensity:1.3 });
   const cap = new THREE.MeshPhysicalMaterial({ map:face, metalness:.85, roughness:.3, clearcoat:.6, envMapIntensity:1.25 });
   const m = new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.075,72), [side, cap, cap]);
-  scene.add(m); return m;
+  m.rotation.x = Math.PI/2.4;
+  const group = new THREE.Group(); group.add(m);
+  /* orbital ring trail around the coin, like the reference */
+  const pts = new THREE.EllipseCurve(0,0,.78,.78).getPoints(90).map(p => new THREE.Vector3(p.x, p.y, 0));
+  const orbit = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color:orbitColor, transparent:true, opacity:.55, depthWrite:false }));
+  orbit.rotation.x = 1.15; orbit.scale.set(1,.5,1); group.add(orbit);
+  group.userData = { mesh:m, orbit, tossStart:-1 };
+  scene.add(group); return group;
 }
-const coinGold = makeCoin(coinFace('#ffe9a8','#c9962e','₹','#7a5410','#fff3c4'), 0xd8ab4a);
-const coinDark = makeCoin(coinFace('#3a3a3e','#131315','MC','#f96a00','#f96a00'), 0x2a2a2e);
+const coinGold = makeCoin(coinFace('#ffe9a8','#c9962e','₹','#7a5410','#fff3c4'), 0xd8ab4a, 0xd8a02a);
+const coinDark = makeCoin(coinFace('#3a3a3e','#131315','MC','#f96a00','#f96a00'), 0x2a2a2e, 0xf96a00);
 const coins = [coinGold, coinDark];
 /* coin trails */
 const trailN = 46;
@@ -244,9 +277,12 @@ const bgGroup = new THREE.Group(); scene.add(bgGroup);
       x.beginPath(); x.arc(512+Math.cos(a)*R, 512+Math.sin(a)*R, r, 0, 7); x.stroke(); }
   });
   const t = new THREE.CanvasTexture(c);
-  const rings = new THREE.Mesh(new THREE.PlaneGeometry(15,15),
+  const rings = new THREE.Mesh(new THREE.PlaneGeometry(15,15,72,72),
     new THREE.MeshBasicMaterial({ map:t, transparent:true, opacity:.16, depthWrite:false }));
-  rings.position.set(2.5,-.6,-7); bgGroup.add(rings);
+  rings.position.set(2.5,-.6,-7);
+  rings.userData.base = rings.geometry.attributes.position.array.slice();
+  bgGroup.userData.rings = rings;
+  bgGroup.add(rings);
   const curve = new THREE.CatmullRomCurve3([ new THREE.Vector3(-10,-1.4,-5), new THREE.Vector3(-3,.4,-4), new THREE.Vector3(3,-1.8,-4.5), new THREE.Vector3(10,-.4,-5) ]);
   const ribbon = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, .03, 6),
     new THREE.MeshBasicMaterial({ color:0xf96a00, transparent:true, opacity:.5, depthWrite:false }));
@@ -299,24 +335,47 @@ const beats = [[0,'01','THE REVEAL'],[.34,'02','DINESH — THE CARD'],[.66,'03',
 const beatNo = document.getElementById('beatNo'), beatLbl = document.getElementById('beatLbl'), progFill = document.getElementById('progFill');
 let lastBeat = '';
 
-/* ---- interaction: tilt, drag-spin, tap-flip ---- */
-let tiltX = 0, tiltY = 0, spin = 0, spinVel = 0, dragging = false, lastX = 0, downAt = 0, downX = 0;
+/* ---- interaction: custom cursor, drag-rotate, tap-flip, coin toss ---- */
+const cursorEl = document.getElementById('cursor'), cursorLbl = document.getElementById('cursorLbl'), coinMsg = document.getElementById('coinMsg');
+let tiltX = 0, tiltY = 0, spin = 0, spinVel = 0, dragRX = 0, dragging = false, lastX = 0, lastY = 0, downAt = 0, downX = 0;
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+function pick(e){
+  ptr.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects([...cards, ...coins], true)[0];
+  if (!hit) return null;
+  let g = hit.object;
+  while (g.parent && !cards.includes(g) && !coins.includes(g)) g = g.parent;
+  return g;
+}
 addEventListener('pointermove', e => {
   tiltY = (e.clientX/innerWidth - .5); tiltX = (e.clientY/innerHeight - .5);
-  if (dragging){ spinVel = (e.clientX - lastX) * .00045; spin += (e.clientX - lastX) * .006; }
-  lastX = e.clientX;
+  cursorEl.style.left = e.clientX+'px'; cursorEl.style.top = e.clientY+'px';
+  if (dragging){
+    spinVel = (e.clientX - lastX) * .00045; spin += (e.clientX - lastX) * .006;
+    dragRX = Math.max(-.65, Math.min(.65, dragRX + (e.clientY - lastY) * .004));
+  } else {
+    const g = pick(e);
+    if (g && coins.includes(g)){ cursorEl.classList.add('big'); cursorLbl.textContent = 'FLIP IT'; }
+    else if (g){ cursorEl.classList.add('big'); cursorLbl.textContent = 'DRAG'; }
+    else cursorEl.classList.remove('big');
+  }
+  lastX = e.clientX; lastY = e.clientY;
 });
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-renderer.domElement.addEventListener('pointerdown', e => { dragging = true; downAt = performance.now(); downX = e.clientX; lastX = e.clientX; });
+renderer.domElement.addEventListener('pointerdown', e => { dragging = true; downAt = performance.now(); downX = e.clientX; lastX = e.clientX; lastY = e.clientY; cursorEl.classList.add('big'); cursorLbl.textContent = 'DRAG'; });
 addEventListener('pointerup', e => {
   if (!dragging) return; dragging = false;
   if (performance.now()-downAt < 260 && Math.abs(e.clientX-downX) < 8){
-    ptr.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
-    ray.setFromCamera(ptr, camera);
-    const hit = ray.intersectObjects(cards, true)[0];
-    if (hit){ let g = hit.object; while (g.parent && !cards.includes(g)) g = g.parent; g.userData.flipTarget += Math.PI; }
+    const g = pick(e);
+    if (g && coins.includes(g)){
+      if (g.userData.tossStart < 0) g.userData.tossStart = performance.now();
+    } else if (g) g.userData.flipTarget += Math.PI;
   }
 });
+function showCoinMsg(html){
+  coinMsg.innerHTML = html; coinMsg.classList.add('show');
+  clearTimeout(showCoinMsg._t); showCoinMsg._t = setTimeout(()=>coinMsg.classList.remove('show'), 3200);
+}
 
 /* ---- main loop ---- */
 const introStart = performance.now();
@@ -337,19 +396,34 @@ const clock = new THREE.Clock();
     ud.flip += (ud.flipTarget - ud.flip) * .085;
     card.position.set(p.x, p.y - (1-ie)*8.5 + Math.sin(t*1.15 + i*2.2)*.07, p.z);
     card.rotation.set(
-      (p.rx||0) + tiltX*.35 + (1-ie)*.55 + Math.cos(t*.45+i)*.02,
+      (p.rx||0) + dragRX + tiltX*.35 + (1-ie)*.55 + Math.cos(t*.45+i)*.02,
       p.ry + ud.flip + spin + tiltY*.55 + Math.sin(t*.5+i)*.03,
       p.rz + Math.sin(t*.6+i*1.7)*.014);
     card.scale.setScalar(p.s);
+    /* holographic sweep: a rainbow band crosses each face every few seconds */
+    { const sweep = (t*.16 + i*.43) % 1;
+      if (sweep < .3){ const ph = sweep/.3; ud.holoMat.opacity = Math.sin(ph*Math.PI)*.34; ud.holoTex.offset.x = -.55 + ph*1.1; }
+      else ud.holoMat.opacity = 0; }
     ud.shadow.position.x = p.x; ud.shadow.position.z = p.z - .5;
     ud.shadow.material.opacity = .42 - Math.max(0, p.z)*.07;
     ud.shadow.scale.setScalar(p.s * (1 - Math.max(0,p.z)*.06));
   });
+  if (!dragging) dragRX *= .96;
   const CT = coinTracks();
   coins.forEach((coin, ci) => {
-    const p = sample(CT[ci], u);
-    coin.position.set(p.x, p.y - (1-ie)*6 + Math.sin(t*1.5 + ci*2.6)*.12, p.z);
-    coin.rotation.set(Math.PI/2.4 + t*(ci? .9 : 1.25) + u*7, u*11 + ci*2, .35 + Math.sin(t*.8+ci)*.15);
+    const p = sample(CT[ci], u), cu = coin.userData;
+    let tossLift = 0;
+    if (cu.tossStart >= 0){
+      const tp = (performance.now() - cu.tossStart) / 1250;
+      if (tp >= 1){ cu.tossStart = -1;
+        showCoinMsg((ci===0 ? '<b>GOLD ₹ COIN</b>' : '<b>MC COIN</b>') + (Math.random() < .5 ? ' · HEADS — YOU EARN.' : ' · TAILS — YOU EARN.'));
+      } else { tossLift = Math.sin(tp*Math.PI) * 1.7; cu.mesh.rotation.y += .5; }
+    }
+    coin.position.set(p.x, p.y - (1-ie)*6 + Math.sin(t*1.5 + ci*2.6)*.12 + tossLift, p.z);
+    coin.rotation.set(.3 + Math.sin(t*.8+ci)*.14, t*(ci? .35 : .5) + u*9 + ci*2, .2);
+    cu.mesh.rotation.y += .012 + u*.05;
+    cu.orbit.rotation.z = t*.9 + ci*2;
+    cu.orbit.material.opacity = .4 + Math.sin(t*2+ci)*.15;
     const tr = trails[ci];
     if (!tr.hist.length) for (let i=0;i<trailN;i++) tr.hist.push(coin.position.x, coin.position.y, coin.position.z);
     { const dx = coin.position.x - tr.hist[0], dy = coin.position.y - tr.hist[1], dz = coin.position.z - tr.hist[2];
@@ -358,6 +432,16 @@ const clock = new THREE.Clock();
     tr.line.geometry.attributes.position.needsUpdate = true;
   });
   bgGroup.rotation.z = t*.015;
+  /* guilloché warp: the ring field undulates like the reference background */
+  { const rings = bgGroup.userData.rings;
+    if (rings && (tick._f = (tick._f||0)+1) % 2 === 0){
+      const posA = rings.geometry.attributes.position, base = rings.userData.base;
+      for (let vi=0; vi<posA.count; vi++){
+        const bx = base[vi*3], by = base[vi*3+1], d = Math.hypot(bx, by);
+        posA.array[vi*3+2] = Math.sin(d*1.5 - t*1.35) * .17 * Math.min(1, d/3.2);
+      }
+      posA.needsUpdate = true;
+    } }
   { const sp = sparks.userData;
     for (let i=0;i<sp.life.length;i++){
       sp.life[i] -= .006 + Math.random()*.006;
