@@ -35,10 +35,14 @@ body{background:var(--cream);color:var(--ink);font-family:'Schibsted Grotesk',sy
 #loader .ruler{position:absolute;left:0;right:0;bottom:0;height:14px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 9px);opacity:.55}
 #loader .ruler i{position:absolute;left:0;top:0;bottom:0;background:var(--orange);opacity:.85;transition:width .25s}
 /* ---------- chrome, Obverse-style ---------- */
-header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:baseline;padding:20px 24px;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;pointer-events:none}
 header .word{font-weight:800;letter-spacing:.14em;font-size:14px}
 header .word span{color:var(--orange)}
-header .loc{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:#6d675c}
+header nav{pointer-events:auto;display:flex;gap:2px;background:#fff;border:1px solid rgba(23,20,16,.14);border-radius:999px;padding:4px;box-shadow:0 8px 24px rgba(23,20,16,.07)}
+header nav button{background:transparent;border:0;border-radius:999px;padding:7px 13px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink);cursor:pointer}
+header nav button.on{background:var(--ink);color:#fff}
+header .cta{pointer-events:auto;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:10px 18px;font-family:var(--mono);font-size:10px;letter-spacing:.14em}
+@media(max-width:760px){header nav{display:none}}
 #hud{position:fixed;left:24px;bottom:24px;z-index:10;pointer-events:none}
 #beat{display:flex;align-items:baseline;gap:14px}
 #beat .no{font-family:'Instrument Serif',serif;font-style:italic;font-size:30px;color:var(--orange)}
@@ -82,7 +86,7 @@ header .loc{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:#6d
   <div class="ruler"><i id="loadFill"></i></div>
 </div>
 
-<header><div class="word">MIND<span>CURATOR</span> STUDIO</div><div class="loc">HYDERABAD / INDIA</div></header>
+<header><div class="word">MIND<span>CURATOR</span> STUDIO</div><nav><button data-go="0" class="on">THE CARDS</button><button data-go="1">DINESH</button><button data-go="2">STUDIO</button><button data-go="3">THE PAIR</button></nav><a class="cta" href="https://wa.me/919398359538" target="_blank" rel="noopener">START A PROJECT</a></header>
 
 <div id="hud"><div id="beat"><span class="no">№ <span id="beatNo">01</span></span><span class="dash"><i id="progFill"></i></span><span class="lbl" id="beatLbl">THE REVEAL</span></div></div>
 <div id="hint">Scroll · Drag the cards · Click a coin to flip it</div>
@@ -279,7 +283,7 @@ const bgGroup = new THREE.Group(); scene.add(bgGroup);
   const t = new THREE.CanvasTexture(c);
   const rings = new THREE.Mesh(new THREE.PlaneGeometry(15,15,72,72),
     new THREE.MeshBasicMaterial({ map:t, transparent:true, opacity:.16, depthWrite:false }));
-  rings.position.set(2.5,-.6,-7);
+  rings.position.set(0,0,-7);
   rings.userData.base = rings.geometry.attributes.position.array.slice();
   bgGroup.userData.rings = rings;
   bgGroup.add(rings);
@@ -300,13 +304,14 @@ let sparks;
 const K = (t,x,y,z,ry,rz=0,s=1,rx=0) => ({t,x,y,z,ry,rz,s,rx});
 const narrow = () => innerWidth < 700;
 function tracks(){
+  /* reference composition: ONE big hero card centre, coins flanking — then it swaps */
   if (narrow()) return [
-    [K(0,0,1.55,0,.15), K(.30,0,1.55,0,.15), K(.38,0,.9,1.2,Math.PI*.55,.15,1,.5), K(.46,0,.35,2.1,Math.PI), K(.62,0,1.55,0,Math.PI*2), K(.78,0,1.55,-2.5,Math.PI*2), K(.90,0,1.55,-2.5,Math.PI*2), K(1,0,.95,.5,Math.PI*2+.35,-.05,.88)],
-    [K(0,0,-1.7,0,-.15), K(.30,0,-1.7,0,-.15), K(.46,0,-1.7,-2.5,0), K(.62,0,-1.7,0,0), K(.70,0,.9,1.2,Math.PI*.55,-.15,1,.5), K(.78,0,.35,2.1,Math.PI), K(.90,0,-1.7,0,Math.PI*2), K(1,0,-1.15,.1,Math.PI*2-.35,.05,.88)]
+    [K(0,0,.45,.4,.16,0,.98), K(.30,0,.45,.4,.16,0,.98), K(.38,0,.7,1,Math.PI*.55,.12,.98,.5), K(.46,0,.45,1.2,Math.PI,0,.98), K(.62,0,1.6,-2.2,Math.PI*2,0,.8), K(.78,0,1.6,-2.2,Math.PI*2,0,.8), K(.90,0,1.6,-2.2,Math.PI*2,0,.8), K(1,0,.95,.5,Math.PI*2+.35,-.05,.88)],
+    [K(0,0,-8,-2,0,0,.9), K(.55,0,-8,-2,0,0,.9), K(.70,0,.7,1,Math.PI*.55,-.12,.98,.5), K(.78,0,.45,1.2,Math.PI,0,.98), K(.90,0,-1.7,-2.2,Math.PI*2,0,.8), K(1,0,-1.15,.1,Math.PI*2-.35,.05,.88)]
   ];
   return [
-    [K(0,-2.05,.1,0,.16), K(.30,-2.05,.1,0,.16), K(.38,-1,.15,1.2,Math.PI*.55,.18,1,.55), K(.46,0,.15,2.1,Math.PI), K(.62,-2.05,.1,0,Math.PI*2), K(.78,-2.05,.1,-2.6,Math.PI*2), K(.90,-2.05,.1,-2.6,Math.PI*2), K(1,-1.1,.15,.7,Math.PI*2+.38,-.055)],
-    [K(0,2.05,.1,0,-.16), K(.30,2.05,.1,-2.6,-.16), K(.46,2.05,.1,-2.6,0), K(.62,2.05,.1,0,0), K(.70,1,.15,1.2,Math.PI*.55,-.18,1,.55), K(.78,0,.15,2.1,Math.PI), K(.90,2.05,.1,0,Math.PI*2), K(1,1.1,-.05,.25,Math.PI*2-.38,.055)]
+    [K(0,0,.1,.6,.18,0,1.32), K(.30,0,.1,.6,.18,0,1.32), K(.38,0,.15,1.1,Math.PI*.55,.14,1.32,.55), K(.46,0,.1,1.2,Math.PI,0,1.32), K(.62,-2.7,-.35,-1.6,Math.PI*2,-.06,.78), K(.78,-2.7,-.35,-1.6,Math.PI*2,-.06,.78), K(.90,-2.7,-.35,-1.6,Math.PI*2,-.06,.78), K(1,-1.1,.15,.7,Math.PI*2+.38,-.055)],
+    [K(0,0,-8.5,-2,0,0,1.1), K(.55,0,-8.5,-2,0,0,1.1), K(.70,0,.15,1.1,Math.PI*.55,-.14,1.32,.55), K(.78,0,.1,1.2,Math.PI,0,1.32), K(.90,2.7,-.35,-1.6,Math.PI*2,.06,.78), K(1,1.1,-.05,.25,Math.PI*2-.38,.055)]
   ];
 }
 const smoother = x => x*x*x*(x*(x*6-15)+10);
@@ -323,12 +328,12 @@ function sample(track, p){
 }
 function coinTracks(){
   if (narrow()) return [
-    [K(0,1.35,2.9,-1,0), K(.46,-1.6,2.2,2.6,0), K(.62,1.35,2.9,-1,0), K(.78,1.7,-.6,2.6,0), K(1,1.4,2.6,.4,0)],
-    [K(0,-1.35,-2.85,-1,0), K(.46,1.6,-2.4,2.6,0), K(.78,-1.7,.4,2.6,0), K(1,-1.4,-2.6,.4,0)]
+    [K(0,-1.5,.5,.2,0), K(.46,-1.55,2.3,1.8,0), K(.62,-1.5,.5,-.6,0), K(.78,1.55,2.3,1.8,0), K(1,1.4,2.6,.4,0)],
+    [K(0,1.5,.5,.2,0), K(.46,1.55,-1.6,1.8,0), K(.78,-1.55,-1.6,1.8,0), K(1,-1.4,-2.6,.4,0)]
   ];
   return [
-    [K(0,3.6,2,-1,0), K(.30,3.6,2,-1,0), K(.46,-2,1.8,2.8,0), K(.62,3.6,2,-1,0), K(.78,2.1,1.9,2.8,0), K(1,3.4,-1.9,.6,0)],
-    [K(0,-3.8,-2.1,-1,0), K(.46,2.3,-1.9,2.8,0), K(.62,-3.8,-2.1,-1,0), K(.78,-2.2,-1.8,2.8,0), K(1,-3.4,2,.6,0)]
+    [K(0,-3.5,.35,.2,0), K(.30,-3.5,.35,.2,0), K(.46,-2.6,1.95,1.7,0), K(.62,-3.5,.35,-.6,0), K(.78,2.6,1.95,1.7,0), K(1,3.4,-1.9,.6,0)],
+    [K(0,3.5,.35,.2,0), K(.30,3.5,.35,.2,0), K(.46,2.6,-1.8,1.7,0), K(.62,3.5,.35,-.6,0), K(.78,-2.6,-1.8,1.7,0), K(1,-3.4,2,.6,0)]
   ];
 }
 const beats = [[0,'01','THE REVEAL'],[.34,'02','DINESH — THE CARD'],[.66,'03','THE STUDIO CARD'],[.92,'04','THE PAIR']];
@@ -372,6 +377,10 @@ addEventListener('pointerup', e => {
     } else if (g) g.userData.flipTarget += Math.PI;
   }
 });
+document.querySelectorAll('header nav button').forEach(b => b.addEventListener('click', () => {
+  const fr = [0,.42,.74,.97][+b.dataset.go];
+  scrollTo({ top: fr * (document.documentElement.scrollHeight - innerHeight), behavior:'smooth' });
+}));
 function showCoinMsg(html){
   coinMsg.innerHTML = html; coinMsg.classList.add('show');
   clearTimeout(showCoinMsg._t); showCoinMsg._t = setTimeout(()=>coinMsg.classList.remove('show'), 3200);
@@ -459,7 +468,8 @@ const clock = new THREE.Clock();
   camera.lookAt(0,0,0);
   progFill.style.transform = 'scaleX(' + u + ')';
   const beat = beats.reduce((acc,b) => u >= b[0] ? b : acc, beats[0]);
-  if (beat[2] !== lastBeat){ lastBeat = beat[2]; beatNo.textContent = beat[1]; beatLbl.textContent = beat[2]; }
+  if (beat[2] !== lastBeat){ lastBeat = beat[2]; beatNo.textContent = beat[1]; beatLbl.textContent = beat[2];
+    document.querySelectorAll('header nav button').forEach((b,bi)=>b.classList.toggle('on', bi===beats.indexOf(beat))); }
   renderer.render(scene, camera);
 })();
 addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
