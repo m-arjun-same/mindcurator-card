@@ -148,17 +148,79 @@ const [dF,dB,sF,sB] = await Promise.all([
 const dinesh = makeCard(dF,dB,0xc9c9ce), studio = makeCard(sF,sB,0x232323), cards = [dinesh, studio];
 document.getElementById('loader').classList.add('done');
 
+/* ---- coins (Obverse's second actors): canvas-painted faces, knurled edge ---- */
+function coinFace(bg1, bg2, glyph, glyphColor, ring){
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+  const g = x.createRadialGradient(190,170,40, 256,256,300); g.addColorStop(0,bg1); g.addColorStop(1,bg2);
+  x.fillStyle = g; x.beginPath(); x.arc(256,256,256,0,7); x.fill();
+  x.strokeStyle = ring; x.lineWidth = 7; x.beginPath(); x.arc(256,256,224,0,7); x.stroke();
+  x.lineWidth = 2; x.beginPath(); x.arc(256,256,196,0,7); x.stroke();
+  x.fillStyle = glyphColor; x.font = '800 215px "Schibsted Grotesk",sans-serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(glyph, 256, 268);
+  x.font = '700 30px "Schibsted Grotesk",sans-serif'; x.letterSpacing = '8px';
+  x.fillText('· MINDCURATOR ·', 256, 428);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function knurl(base, line){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 32; const x = c.getContext('2d');
+  x.fillStyle = base; x.fillRect(0,0,256,32); x.fillStyle = line;
+  for (let i=0;i<32;i++) x.fillRect(i*8, 0, 3, 32);
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.x = 4; return t;
+}
+function makeCoin(face, sideColor, edgeLine){
+  const side = new THREE.MeshPhysicalMaterial({ color:sideColor, metalness:1, roughness:.3, bumpMap:knurl('#888','#fff'), bumpScale:.6, envMapIntensity:1.3 });
+  const cap = new THREE.MeshPhysicalMaterial({ map:face, metalness:.85, roughness:.3, clearcoat:.6, envMapIntensity:1.25 });
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.075,72), [side, cap, cap]);
+  m.rotation.x = Math.PI/2.4; scene.add(m); return m;
+}
+const coinGold = makeCoin(coinFace('#ffe9a8','#c9962e','₹','#7a5410','#fff3c4'), 0xd8ab4a, '#fff');
+const coinDark = makeCoin(coinFace('#3a3a3e','#131315','MC','#f96a00','#f96a00'), 0x2a2a2e, '#f96a00');
+const coins = [coinGold, coinDark];
+/* coin trails — additive lines chasing each coin, Obverse-style ribbons */
+const trailN = 46;
+const trails = coins.map((coin, ci) => {
+  const pos = new Float32Array(trailN*3), col = new Float32Array(trailN*3);
+  const base = ci===0 ? [1,.62,.15] : [.45,.35,1];
+  for (let i=0;i<trailN;i++){ const f = Math.pow(1-i/trailN, 2)*.85; col[i*3]=base[0]*f; col[i*3+1]=base[1]*f; col[i*3+2]=base[2]*f; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color', new THREE.BufferAttribute(col,3));
+  const line = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors:true, blending:THREE.AdditiveBlending, transparent:true, depthWrite:false }));
+  line.frustumCulled = false; scene.add(line);
+  return { line, pos, hist: [] };
+});
+/* background guilloché rings + sweeping light ribbons */
+const bgGroup = new THREE.Group(); scene.add(bgGroup);
+for (let i=0;i<4;i++){
+  const pts = []; for (let a=0;a<=128;a++){ const th = a/128*Math.PI*2; pts.push(new THREE.Vector3(Math.cos(th)*(3.6+i*1.15), Math.sin(th)*(3.6+i*1.15), 0)); }
+  const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color: i%2 ? 0xf96a00 : 0x8f83ff, transparent:true, opacity:.07, blending:THREE.AdditiveBlending, depthWrite:false }));
+  ring.position.z = -6.5 - i*.7; ring.rotation.z = i*.7; bgGroup.add(ring);
+}
+[[0xf96a00,.13,2.2],[0x8f83ff,.11,-1.6]].forEach(([color,op,y],i) => {
+  const curve = new THREE.CatmullRomCurve3([ new THREE.Vector3(-9,y,-5), new THREE.Vector3(-3,y+1.6,-4), new THREE.Vector3(3,y-1.2,-4.5), new THREE.Vector3(9,y+.8,-5) ]);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, .022, 6), new THREE.MeshBasicMaterial({ color, transparent:true, opacity:op, blending:THREE.AdditiveBlending, depthWrite:false }));
+  tube.userData.phase = i*2.4; bgGroup.add(tube);
+});
+/* spark glints */
+let sparks;
+{ const n = 42, pos = new Float32Array(n*3);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  sparks = new THREE.Points(g, new THREE.PointsMaterial({ color:0xffcf7d, size:.13, transparent:true, opacity:.85, blending:THREE.AdditiveBlending, depthWrite:false }));
+  sparks.userData = { pos, life: new Float32Array(n).map(()=>Math.random()) };
+  sparks.frustumCulled = false; scene.add(sparks); }
+
 /* ---- scroll-scrubbed choreography (Obverse-style smoothed u) ---- */
-const K = (t,x,y,z,ry,rz=0,s=1) => ({t,x,y,z,ry,rz,s});
+const K = (t,x,y,z,ry,rz=0,s=1,rx=0) => ({t,x,y,z,ry,rz,s,rx});
 const narrow = () => innerWidth < 700;
 function tracks(){
   if (narrow()) return [
-    [K(0,0,1.55,0,.15), K(.30,0,1.55,0,.15), K(.46,0,.35,2.1,Math.PI), K(.62,0,1.55,0,Math.PI*2), K(.78,0,1.55,-2.5,Math.PI*2), K(.90,0,1.55,-2.5,Math.PI*2), K(1,0,.95,.5,Math.PI*2+.35,-.05,.88)],
-    [K(0,0,-1.7,0,-.15), K(.30,0,-1.7,0,-.15), K(.46,0,-1.7,-2.5,0), K(.62,0,-1.7,0,0), K(.78,0,.35,2.1,Math.PI), K(.90,0,-1.7,0,Math.PI*2), K(1,0,-1.15,.1,Math.PI*2-.35,.05,.88)]
+    [K(0,0,1.55,0,.15), K(.30,0,1.55,0,.15), K(.38,0,.9,1.2,Math.PI*.55,.15,1,.5), K(.46,0,.35,2.1,Math.PI), K(.62,0,1.55,0,Math.PI*2), K(.78,0,1.55,-2.5,Math.PI*2), K(.90,0,1.55,-2.5,Math.PI*2), K(1,0,.95,.5,Math.PI*2+.35,-.05,.88)],
+    [K(0,0,-1.7,0,-.15), K(.30,0,-1.7,0,-.15), K(.46,0,-1.7,-2.5,0), K(.62,0,-1.7,0,0), K(.70,0,.9,1.2,Math.PI*.55,-.15,1,.5), K(.78,0,.35,2.1,Math.PI), K(.90,0,-1.7,0,Math.PI*2), K(1,0,-1.15,.1,Math.PI*2-.35,.05,.88)]
   ];
   return [
-    [K(0,-2.05,.1,0,.16), K(.30,-2.05,.1,0,.16), K(.46,0,.15,2.1,Math.PI), K(.62,-2.05,.1,0,Math.PI*2), K(.78,-2.05,.1,-2.6,Math.PI*2), K(.90,-2.05,.1,-2.6,Math.PI*2), K(1,-1.1,.15,.7,Math.PI*2+.38,-.055)],
-    [K(0,2.05,.1,0,-.16), K(.30,2.05,.1,-2.6,-.16), K(.46,2.05,.1,-2.6,0), K(.62,2.05,.1,0,0), K(.78,0,.15,2.1,Math.PI), K(.90,2.05,.1,0,Math.PI*2), K(1,1.1,-.05,.25,Math.PI*2-.38,.055)]
+    [K(0,-2.05,.1,0,.16), K(.30,-2.05,.1,0,.16), K(.38,-1,.15,1.2,Math.PI*.55,.18,1,.55), K(.46,0,.15,2.1,Math.PI), K(.62,-2.05,.1,0,Math.PI*2), K(.78,-2.05,.1,-2.6,Math.PI*2), K(.90,-2.05,.1,-2.6,Math.PI*2), K(1,-1.1,.15,.7,Math.PI*2+.38,-.055)],
+    [K(0,2.05,.1,0,-.16), K(.30,2.05,.1,-2.6,-.16), K(.46,2.05,.1,-2.6,0), K(.62,2.05,.1,0,0), K(.70,1,.15,1.2,Math.PI*.55,-.18,1,.55), K(.78,0,.15,2.1,Math.PI), K(.90,2.05,.1,0,Math.PI*2), K(1,1.1,-.05,.25,Math.PI*2-.38,.055)]
   ];
 }
 const smoother = x => x*x*x*(x*(x*6-15)+10);
@@ -168,10 +230,20 @@ function sample(track, p){
     if (p <= track[i].t){
       const a = track[i-1], b = track[i], u = smoother((p-a.t)/(b.t-a.t));
       const L = (ka,kb) => ka+(kb-ka)*u;
-      return { x:L(a.x,b.x), y:L(a.y,b.y), z:L(a.z,b.z), ry:L(a.ry,b.ry), rz:L(a.rz,b.rz), s:L(a.s,b.s) };
+      return { x:L(a.x,b.x), y:L(a.y,b.y), z:L(a.z,b.z), ry:L(a.ry,b.ry), rz:L(a.rz,b.rz), s:L(a.s,b.s), rx:L(a.rx||0,b.rx||0) };
     }
   }
   return track[track.length-1];
+}
+function coinTracks(){
+  if (narrow()) return [
+    [K(0,1.35,2.9,-1,0), K(.46,-1.6,2.2,2.6,0), K(.62,1.35,2.9,-1,0), K(.78,1.7,-.6,2.6,0), K(1,1.4,2.6,.4,0)],
+    [K(0,-1.35,-2.85,-1,0), K(.46,1.6,-2.4,2.6,0), K(.78,-1.7,.4,2.6,0), K(1,-1.4,-2.6,.4,0)]
+  ];
+  return [
+    [K(0,3.6,2,-1,0), K(.30,3.6,2,-1,0), K(.46,-2,1.8,2.8,0), K(.62,3.6,2,-1,0), K(.78,2.1,1.9,2.8,0), K(1,3.4,-1.9,.6,0)],
+    [K(0,-3.8,-2.1,-1,0), K(.46,2.3,-1.9,2.8,0), K(.62,-3.8,-2.1,-1,0), K(.78,-2.2,-1.8,2.8,0), K(1,-3.4,2,.6,0)]
+  ];
 }
 const beats = [[0,'01','The Reveal'],[.34,'02','Dinesh — Founder'],[.66,'03','MindCurator Studio'],[.92,'04','The Pair']];
 const beatEl = document.getElementById('beat'), progFill = document.getElementById('progFill');
@@ -215,11 +287,40 @@ const clock = new THREE.Clock();
     ud.flip += (ud.flipTarget - ud.flip) * .085;
     card.position.set(p.x, p.y - (1-ie)*8.5 + Math.sin(t*1.15 + i*2.2)*.07, p.z);
     card.rotation.set(
-      tiltX*.35 + (1-ie)*.55 + Math.cos(t*.45+i)*.02,
+      (p.rx||0) + tiltX*.35 + (1-ie)*.55 + Math.cos(t*.45+i)*.02,
       p.ry + ud.flip + spin + tiltY*.55 + Math.sin(t*.5+i)*.03,
       p.rz + Math.sin(t*.6+i*1.7)*.014);
     card.scale.setScalar(p.s);
   });
+  /* coins fly to the focused card, spin on scroll, leave trails */
+  const CT = coinTracks();
+  coins.forEach((coin, ci) => {
+    const p = sample(CT[ci], u);
+    coin.position.set(p.x, p.y - (1-ie)*6 + Math.sin(t*1.5 + ci*2.6)*.12, p.z);
+    coin.rotation.set(Math.PI/2.4 + t*(ci? .9 : 1.25) + u*7, u*11 + ci*2, .35 + Math.sin(t*.8+ci)*.15);
+    const tr = trails[ci];
+    if (!tr.hist.length) for (let i=0;i<trailN;i++) tr.hist.push(coin.position.x, coin.position.y, coin.position.z);
+    if (ie >= 1 && !tr.ready){ tr.ready = true; tr.hist.length = 0; for (let i=0;i<trailN;i++) tr.hist.push(coin.position.x, coin.position.y, coin.position.z); }
+    { const dx = coin.position.x - tr.hist[0], dy = coin.position.y - tr.hist[1], dz = coin.position.z - tr.hist[2];
+      if (dx*dx + dy*dy + dz*dz > .006){ tr.hist.unshift(coin.position.x, coin.position.y, coin.position.z); if (tr.hist.length > trailN*3) tr.hist.length = trailN*3; } }
+    for (let i=0;i<trailN;i++){ const j = Math.min(i, tr.hist.length/3 - 1); tr.pos[i*3] = tr.hist[j*3]||0; tr.pos[i*3+1] = tr.hist[j*3+1]||0; tr.pos[i*3+2] = tr.hist[j*3+2]||0; }
+    tr.line.geometry.attributes.position.needsUpdate = true;
+  });
+  /* background motion: rings drift, ribbons breathe */
+  bgGroup.rotation.z = t*.018;
+  bgGroup.children.forEach((c, i) => { if (c.geometry && c.geometry.type === 'TubeGeometry') c.material.opacity = .11 + Math.sin(t*.8 + c.userData.phase)*.05; });
+  /* spark glints around the cards */
+  { const sp = sparks.userData;
+    for (let i=0;i<sp.life.length;i++){
+      sp.life[i] -= .006 + Math.random()*.006;
+      if (sp.life[i] <= 0){ sp.life[i] = .6 + Math.random()*.4;
+        const src = cards[Math.floor(Math.random()*2)].position;
+        sp.pos[i*3] = src.x + (Math.random()-.5)*4.4; sp.pos[i*3+1] = src.y + (Math.random()-.5)*2.6; sp.pos[i*3+2] = src.z + .4 + Math.random()*.6; }
+      sp.pos[i*3+1] += .004;
+    }
+    sparks.geometry.attributes.position.needsUpdate = true;
+    sparks.material.opacity = .55 + Math.sin(t*2.2)*.3;
+  }
   dust.rotation.y = t*.012;
   camera.position.x += ((tiltY*.5) - camera.position.x) * .04;
   camera.position.y += ((.2 - tiltX*.35) - camera.position.y) * .04;
