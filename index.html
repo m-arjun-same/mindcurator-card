@@ -2,463 +2,182 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MindCurator Studio — Heads you dream it. Tails we build it.</title>
-<meta name="description" content="One studio for business websites and portfolios. A silver card, real projects, and a website people remember. A studio concept in live 3D.">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MindCurator Studio — The Two Cards</title>
+<meta name="description" content="Reveal intro for the business cards of Dinesh, Founder of MindCurator Studio, and MindCurator Studio, Hyderabad. Websites people remember.">
+<style>
+@font-face{font-family:'Instrument Serif';src:url('fonts/instrumentserif-400.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Instrument Serif';src:url('fonts/instrumentserif-400-italic.woff2') format('woff2');font-style:italic}
+@font-face{font-family:'Schibsted Grotesk';src:url('fonts/schibstedgrotesk-500.woff2') format('woff2');font-weight:500}
+@font-face{font-family:'Schibsted Grotesk';src:url('fonts/schibstedgrotesk-700.woff2') format('woff2');font-weight:700}
+@font-face{font-family:'Schibsted Grotesk';src:url('fonts/schibstedgrotesk-800.woff2') format('woff2');font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--orange:#f96a00;--paper:#f4f1ec}
+html{scroll-behavior:smooth}
+body{background:#0c0c0d;color:var(--paper);font-family:'Schibsted Grotesk',system-ui,sans-serif;overflow-x:hidden}
+::selection{background:var(--orange);color:#fff}
+#stage{position:fixed;inset:0;z-index:1}
+#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#gate{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(120% 120% at 50% 20%,#1c1c1f 0%,#0c0c0d 60%);text-align:center;padding:24px;transition:transform .9s cubic-bezier(.76,0,.24,1)}
+#gate.open{transform:translateY(-100%);pointer-events:none}
+#gate .kicker{letter-spacing:.35em;font-size:11px;text-transform:uppercase;color:#9a978f}
+#gate h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98}
+#gate h1 em{color:var(--orange)}
+#gate p{color:#b9b6ae;max-width:440px;font-size:15px;line-height:1.55}
+#enterBtn{margin-top:8px;background:var(--orange);color:#fff;border:0;border-radius:999px;padding:16px 38px;font:700 15px 'Schibsted Grotesk',sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 12px 40px rgba(249,106,0,.35)}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;pointer-events:none}
+header .word{font-family:'Instrument Serif',serif;font-size:22px}
+header .word span{color:var(--orange)}
+header nav{display:flex;gap:8px;pointer-events:auto}
+header nav button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--paper);border-radius:999px;padding:8px 14px;font:700 12px 'Schibsted Grotesk',sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
+header nav button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+#hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:20;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#cfccc4;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:999px;white-space:nowrap}
+main{position:relative;z-index:10}
+.chapter{min-height:100svh;display:flex;align-items:flex-end;padding:0 22px 84px;pointer-events:none}
+.chapter .card-text{max-width:520px;background:rgba(10,10,11,.55);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:22px 24px;backdrop-filter:blur(10px);opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.chapter.in .card-text{opacity:1;transform:none}
+.chapter .num{color:var(--orange);font-weight:800;font-size:12px;letter-spacing:.3em}
+.chapter h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,6vw,54px);line-height:1.02;margin:8px 0 10px}
+.chapter p{color:#cfccc4;font-size:15px;line-height:1.6}
+.chapter .actions{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
+.chapter .actions a,.chapter .actions button{background:var(--paper);color:#111;text-decoration:none;border:0;border-radius:999px;padding:11px 18px;font:700 13px 'Schibsted Grotesk',sans-serif;cursor:pointer}
+.chapter .actions a.ghost,.chapter .actions button.ghost{background:transparent;color:var(--paper);border:1px solid rgba(255,255,255,.3)}
+.chapter ul{list-style:none;margin-top:10px;display:grid;gap:6px;color:#cfccc4;font-size:14px}
+.chapter ul b{color:var(--orange);margin-right:8px}
+#fallback{display:none;padding:110px 18px 60px;position:relative;z-index:10}
+#fallback.show{display:block}
+.flip{perspective:1200px;max-width:560px;margin:0 auto 28px;aspect-ratio:1.75;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s}
+.flip.flipped .in{transform:rotateY(180deg)}
+.flip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;backface-visibility:hidden}
+.flip img.b{transform:rotateY(180deg)}
+#fallback h2{font-family:'Instrument Serif',serif;font-weight:400;text-align:center;margin:26px 0 14px;font-size:34px}
+footer{position:relative;z-index:10;text-align:center;padding:26px;color:#8f8c85;font-size:13px}
+@media(max-width:640px){.chapter{padding:0 14px 96px}header .word{font-size:18px}header nav button{padding:7px 10px}}
+</style>
 </head>
 <body>
-
-<canvas id="stage" aria-hidden="true"></canvas>
-<div id="stageShade" aria-hidden="true"></div>
-
-<header class="nav" id="top">
-  <a class="brand" href="#top" aria-label="MindCurator, back to the top">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 21V11l7 6 7-6v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>MINDCURATOR</span>
-  </a>
-  <nav class="nav-links" aria-label="Sections">
-    <a href="#card"><i>01</i>Card</a>
-    <a href="#scope"><i>02</i>Scope</a>
-    <a href="#grow"><i>03</i>Grow</a>
-    <a href="#assured"><i>05</i>Assured</a>
-    <a href="#plans"><i>06</i>Plans</a>
-  </nav>
-  <div class="nav-right">
-    <span class="nav-note">Hyderabad · India</span>
-    <a class="btn btn-ink" href="#access">Start a project</a>
-  </div>
+<div id="stage" aria-hidden="true"></div>
+<div id="gate">
+  <div class="kicker">MindCurator Studio · Hyderabad</div>
+  <h1>Two cards.<br><em>One studio.</em></h1>
+  <p>The reveal intro for the business card of <strong>Dinesh</strong> — Founder, MindCurator Studio — and the business card of <strong>MindCurator Studio</strong> itself. Scroll to reveal each one, tap a card to flip it.</p>
+  <button id="enterBtn">Reveal the cards</button>
+</div>
+<header>
+  <div class="word">Mind<span>Curator</span> Studio</div>
+  <nav><button data-go="0" class="on">Both</button><button data-go="1">Dinesh</button><button data-go="2">Studio</button><button data-go="3">Details</button></nav>
 </header>
-
-<main>
-  <!-- ============ HERO ============ -->
-  <section class="hero" id="hero">
-    <div class="hero-copy">
-      <p class="pill">The business website studio <em>· Live 3D</em></p>
-      <h1 class="h-display">Heads you <em>dream it.</em><br>Tails we <em>build it.</em></h1>
-      <p class="sub">One studio for your business website and portfolio. Real projects, honest pricing, and a silver card worth keeping.</p>
-      <div class="cta-row">
-        <a class="btn btn-ink" href="#access">Start a project</a>
-        <button class="btn btn-ghost" id="seeFlip" type="button">See it flip</button>
-      </div>
-    </div>
-
-    <div class="hero-cards">
-      <article class="mini-card" id="rateCard">
-        <header><span>Price</span><span class="serial">№ MC 1500</span></header>
-        <p class="mini-big">₹15,000 <small>floor</small></p>
-        <p class="mini-foot">Per project · No hidden charges</p>
-        <p class="live"><span class="dot"></span>Studio open</p>
-      </article>
-      <article class="mini-card" id="earnCard">
-        <header><span>Delivered</span><span class="serial">№ LIVE 26</span></header>
-        <p class="mini-big"><span id="liveCount">0</span> <small>sites live</small></p>
-        <p class="mini-foot">Built, launched, handed over</p>
-        <div class="daybar"><span id="dayFill"></span></div>
-        <p class="mini-foot" id="dayLabel">of the day</p>
-      </article>
-    </div>
-
-    <p class="hint" id="coinHint">Click a coin to flip it</p>
-    <p class="toss-line" id="tossLine" role="status"></p>
-
-    <div class="facts" aria-label="At a glance">
-      <p class="facts-label">At a glance</p>
-      <div class="fact">
-        <p class="fact-k">Two crafts</p>
-        <p class="fact-v">Websites <span>·</span> Portfolios</p>
-        <p class="fact-note">One studio, one card</p>
-      </div>
-      <div class="fact">
-        <p class="fact-k">Studio floor</p>
-        <p class="fact-v">₹15,000</p>
-        <div class="gauge"><span style="width:60%"></span><i style="left:0%">0</i><i style="left:46%">₹25k</i><i style="right:0">₹50k+</i></div>
-        <p class="fact-note">Agreed before we start</p>
-      </div>
-      <div class="fact">
-        <p class="fact-k">Typical build</p>
-        <p class="fact-v">7 <small>days</small></p>
-        <p class="fact-note">Sample first, then the full site</p>
-      </div>
-    </div>
-  </section>
-
-  <div class="tape" aria-hidden="true"><div class="tape-track" id="tapeTrack"></div></div>
-
-  <p class="concept-note">MINDCURATOR · Heads you dream it · Tails we build it · One studio · Two crafts · Series 26 · Studio note · <span class="serial">MC 26 1500 A</span></p>
-
-  <!-- ============ 01 CARD ============ -->
-  <section class="chapter" id="card" data-stage="card">
-    <header class="sec-head"><span class="kick"><i>01</i>The card</span></header>
-    <div class="beat">
-      <h2 class="h-sec">One card.<br><em>Every</em> door.</h2>
-      <p>WhatsApp, Instagram, email and this website — one silver card carries all of it. Scan it and you are talking to the studio.</p>
-    </div>
-    <div class="beat">
-      <h2 class="h-sec">Silver on the <em>front.</em><br>Details on the <em>back.</em></h2>
-      <p>The front carries the portrait and the name. The back carries the tagline, the city and three QR codes that actually work.</p>
-    </div>
-
-    <div class="panel feed-panel">
-      <header class="panel-head"><span>Studio feed</span><span class="serial">№ 59538</span><span class="live"><span class="dot"></span>Live</span></header>
-      <p class="panel-title">What the card brings in</p>
-      <div class="feed-balances">
-        <div><p class="fb-k">Enquiries</p><p class="fb-v" id="feedEnq">0</p></div>
-        <div><p class="fb-k">Sites live</p><p class="fb-v" id="feedLive">0</p></div>
-        <button class="btn btn-small" id="feedTop" type="button">New enquiry</button>
-      </div>
-      <ul class="feed" id="feedList" aria-label="Recent studio activity, illustrative"></ul>
-      <p class="panel-foot">Every project is real. This feed is illustrative.</p>
-    </div>
-
-    <div class="panel spec-panel">
-      <header class="panel-head"><span>Specification</span><span class="serial">№ SILVER 1500</span></header>
-      <div class="spec-grid">
-        <svg class="spec-draw" viewBox="0 0 200 130" aria-label="A drawing of the card: 85.60 by 53.98 millimetres, 0.80 millimetres thick">
-          <rect x="25" y="22" width="150" height="86" rx="7"/>
-          <circle cx="58" cy="52" r="13"/><path d="M48 88V62l10 8 10-8v26"/>
-          <line x1="88" y1="48" x2="160" y2="48"/><line x1="88" y1="62" x2="145" y2="62"/><line x1="88" y1="88" x2="160" y2="88"/>
-          <text x="100" y="14">85.60</text><text x="6" y="68" transform="rotate(-90 12 65)">53.98</text>
-        </svg>
-        <dl class="spec-rows">
-          <div><dt>Material</dt><dd>Brushed silver</dd></div>
-          <div><dt>Front</dt><dd>Portrait · DINESH · MindCurator Studio</dd></div>
-          <div><dt>Back</dt><dd>Tagline · Hyderabad · 3 working QR codes</dd></div>
-          <div><dt>Format</dt><dd>ISO/IEC 7810 ID-1</dd></div>
-          <div><dt>Thickness</dt><dd>0.80 mm</dd></div>
-        </dl>
-      </div>
-      <ul class="callouts">
-        <li><i>A</i><div><strong>Portrait</strong><span>The founder, in colour</span></div></li>
-        <li><i>B</i><div><strong>QR codes</strong><span>WhatsApp · Instagram · Email</span></div></li>
-        <li><i>C</i><div><strong>One number</strong><span>+91 93983 59538</span></div></li>
-      </ul>
-      <p class="panel-foot">Dimensions in millimetres.</p>
-    </div>
-  </section>
-
-  <!-- ============ 02 SCOPE ============ -->
-  <section class="chapter" id="scope" data-stage="away">
-    <header class="sec-head"><span class="kick"><i>02</i>Scope</span></header>
-    <div class="beat">
-      <h2 class="h-sec">Priced at the<br><em>real scope.</em></h2>
-      <p>Pick the kind of site and the pages you need. The price is shown before you commit — one figure, agreed in writing.</p>
-    </div>
-    <div class="beat">
-      <h2 class="h-sec">See the price<br><em>before</em> you start.</h2>
-      <p>The scope, the price and what lands in your hands, to the rupee. Nothing is added after you say yes.</p>
-    </div>
-
-    <div class="panel calc-panel">
-      <div class="calc-display">
-        <header class="panel-head"><span id="calcModeLabel">Estimate</span><span class="serial">№ MC 1500</span><span class="live"><span class="dot"></span>Floor ₹15,000</span></header>
-        <div class="modes" role="tablist" aria-label="Estimate view">
-          <button class="mode on" data-mode="price" type="button">Price</button>
-          <button class="mode" data-mode="pages" type="button">Pages</button>
-          <button class="mode" data-mode="time" type="button">Timeline</button>
-        </div>
-        <svg class="chart" id="scopeChart" viewBox="0 0 560 220" preserveAspectRatio="none" aria-label="Price as pages grow, illustrative"></svg>
-        <div class="calc-rows">
-          <div><span>You build</span><strong id="rowBuild">Business site · 6 pages</strong></div>
-          <div><span>Studio floor</span><strong>₹15,000</strong></div>
-          <div><span>Lands</span><strong id="rowLands">₹21,000</strong></div>
-        </div>
-        <p class="panel-foot">Settled on handover. No cut-off tricks.</p>
-      </div>
-      <form class="calc-widget" id="scopeForm">
-        <p class="w-label">Estimate <span class="live"><span class="dot"></span>Price locked while you decide</span></p>
-        <label class="w-field">Kind of site
-          <select id="scopeKind">
-            <option value="business">Business website</option>
-            <option value="portfolio">Portfolio</option>
-            <option value="landing">Landing page</option>
-            <option value="experience">3D / WebGL experience</option>
-          </select>
-        </label>
-        <label class="w-field">Pages <output id="scopePagesOut">6</output>
-          <input type="range" id="scopePages" min="1" max="20" value="6">
-        </label>
-        <div class="w-out">
-          <div><span>You pay</span><strong id="scopePrice">₹21,000</strong></div>
-          <div><span>Timeline</span><strong id="scopeTime">7 days</strong></div>
-        </div>
-        <button class="btn btn-ink w-cta" type="submit" id="scopeCta">Start at ₹21,000</button>
-        <p class="w-note" id="scopeNote">Illustrative estimate. Final quote follows the sample, in writing.</p>
-      </form>
-    </div>
-  </section>
-
-  <!-- ============ 03 GROW ============ -->
-  <section class="chapter" id="grow" data-stage="away">
-    <header class="sec-head"><span class="kick"><i>03</i>Grow</span></header>
-    <div class="beat">
-      <h2 class="h-sec">Every website<br><em>works.</em></h2>
-      <p>A site that people find, trust and act on. Enquiries land every week and compound — word of mouth on top of search.</p>
-    </div>
-    <div class="beat">
-      <h2 class="h-sec">Watch it<br><em>stack up.</em></h2>
-      <p>Move the slider and see a year of it, month by month. Illustrative — your market decides the real numbers.</p>
-    </div>
-
-    <div class="panel earn-panel">
-      <header class="panel-head"><span>Growth</span><span class="serial">№ GROW 2600</span></header>
-      <div class="earn-grid">
-        <div>
-          <label class="w-field">Visitors a month <output id="growOut">5,000</output>
-            <input type="range" id="growRange" min="500" max="50000" step="500" value="5000">
-          </label>
-          <div class="w-out">
-            <div><span>In 12 months</span><strong id="growYear">≈ 1,440 enquiries</strong></div>
-            <div><span>Each month, average</span><strong id="growMonth">≈ 120</strong></div>
-          </div>
-          <p class="panel-foot">At a 2% enquiry rate, illustrative. No lock-in, no retainer needed.</p>
-        </div>
-        <div>
-          <svg class="chart bars" id="growChart" viewBox="0 0 560 220" preserveAspectRatio="none" aria-label="Enquiries each month over a year"></svg>
-          <p class="chart-hint">Drag across to read a month</p>
-          <p class="mini-foot">Enquiries today <strong id="growToday">4</strong> · Next follow-up at midnight</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 04 SAY HELLO ============ -->
-  <section class="chapter" id="hello" data-stage="away">
-    <header class="sec-head"><span class="kick"><i>04</i>Say hello</span></header>
-    <div class="beat wide">
-      <h2 class="h-sec">Say hello,<br>in <em>seconds.</em></h2>
-      <p>Pick a channel, say what you need, send. WhatsApp first, Instagram second, email third — on every channel, a human answers: the founder.</p>
-      <div class="points-row">
-        <div><strong>Free</strong><span>To ask, always</span></div>
-        <div><strong>1 day</strong><span>Typical reply, usually faster</span></div>
-      </div>
-    </div>
-
-    <div class="panel send-panel">
-      <form id="sendForm" class="send-widget">
-        <p class="w-label">Send a message</p>
-        <div class="contacts" id="contactChips">
-          <button type="button" class="contact on" data-ch="WhatsApp"><i>WA</i><span>WhatsApp<small>+91 93983 59538</small></span></button>
-          <button type="button" class="contact" data-ch="Instagram"><i>IG</i><span>Instagram<small>@themindcurator_studio</small></span></button>
-          <button type="button" class="contact" data-ch="Email"><i>@</i><span>Email<small>themindcuratorstudio@gmail.com</small></span></button>
-        </div>
-        <label class="w-field">What do you need?
-          <input type="text" id="sendText" value="A website for my business" maxlength="90">
-        </label>
-        <div class="quick">
-          <button type="button" data-q="A website for my business">Business site</button>
-          <button type="button" data-q="A portfolio for my work">Portfolio</button>
-          <button type="button" data-q="A landing page for my launch">Landing page</button>
-        </div>
-        <button class="btn btn-ink w-cta" type="submit" id="sendCta">Send on WhatsApp</button>
-        <p class="w-note" id="sendNote">Free to send. Replies within a day, usually faster.</p>
-      </form>
-      <div class="route">
-        <p class="w-label">Transfer <span class="serial">№ MSG 0026</span></p>
-        <ol class="route-steps" id="routeSteps">
-          <li data-step="0"><i></i>Sent</li>
-          <li data-step="1"><i></i>Seen</li>
-          <li data-step="2"><i></i>Replied</li>
-        </ol>
-        <p class="route-line" id="routeLine">Ready when you are.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 05 ASSURED ============ -->
-  <section class="chapter dark" id="assured" data-stage="frost">
-    <header class="sec-head"><span class="kick"><i>05</i>Assured</span></header>
-    <div class="beat">
-      <h2 class="h-sec">Clear on<br><em>both</em> sides.</h2>
-      <p>Assurance that works like the rest of the studio: fast, clear and in writing before money moves.</p>
-      <ul class="assure-points">
-        <li><strong>Agreement first</strong><span>Scope, price and dates signed by both sides before work begins.</span></li>
-        <li><strong>Invoice, nothing hidden</strong><span>Items and a total. No signature games, no surprise charges.</span></li>
-        <li><strong>Full handover</strong><span>Your files, your accounts, your site — transferred to you at the end.</span></li>
-        <li><strong>Support after launch</strong><span>Defects fixed in the window we agree, in writing.</span></li>
-      </ul>
-    </div>
-    <div class="beat">
-      <h2 class="h-sec">Pause it.<br>Watch it <em>frost.</em></h2>
-      <p>Try it here. Flip the switch and the card locks — the same control you get over your project, any time.</p>
-    </div>
-
-    <div class="panel console-panel">
-      <header class="panel-head"><span>Studio console</span><span class="serial">№ MC 1500</span></header>
-      <div class="console-grid">
-        <div class="console-state">
-          <div><span>Card state</span><strong id="consoleState">Active</strong></div>
-          <div><span>Local time</span><strong id="consoleClock">--:--</strong></div>
-          <label class="switch-row">Pause the card
-            <button class="switch" id="freezeSwitch" type="button" role="switch" aria-checked="false" aria-label="Freeze card"><span></span></button>
-          </label>
-          <p class="mini-foot" id="freezeNote">Active. Projects run as agreed.</p>
-          <div class="counts">
-            <div><strong>128</strong><span>Steps approved</span></div>
-            <div><strong>2</strong><span>Held</span></div>
-            <div><strong>3</strong><span>Declined</span></div>
-          </div>
-        </div>
-        <ul class="feed console-feed" id="consoleFeed" aria-label="Studio events, illustrative"></ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 06 PLANS ============ -->
-  <section class="chapter" id="plans" data-stage="plans">
-    <header class="sec-head"><span class="kick"><i>06</i>Plans</span></header>
-    <div class="beat wide">
-      <h2 class="h-sec">Pick your <em>finish.</em></h2>
-      <p>Three plans, three finishes. Pick one and the card changes. Switch any time before we start.</p>
-      <p class="mini-foot">Series 26 · three notes</p>
-    </div>
-
-    <div class="billing">
-      <span>One-time</span>
-      <button class="switch on" id="billSwitch" type="button" role="switch" aria-checked="true" aria-label="Billing period"><span></span></button>
-      <span>With care plan <em class="tag">2 months free</em></span>
-    </div>
-
-    <div class="plan-cards" id="planCards">
-      <article class="plan" data-plan="silver">
-        <p class="plan-serial">№ STD 1000</p>
-        <h3>Starter</h3>
-        <p class="plan-finish">Silver finish</p>
-        <p class="plan-price"><strong>₹10,000</strong> <span>one-time</span></p>
-        <p class="plan-line">Everything a small business needs to be found.</p>
-        <ul><li>Up to 4 pages</li><li>Silver business card design</li><li>WhatsApp enquiries</li><li>2 revision rounds</li></ul>
-        <button class="btn btn-ghost plan-pick" type="button">Choose Starter</button>
-      </article>
-      <article class="plan chosen" data-plan="graphite">
-        <p class="plan-tag">Most chosen</p>
-        <p class="plan-serial">№ STD 1500</p>
-        <h3>Studio</h3>
-        <p class="plan-finish">Graphite finish</p>
-        <p class="plan-price"><strong>₹15,000</strong> <span>one-time</span></p>
-        <p class="plan-line">The full site, for daily business.</p>
-        <ul><li>Everything in Starter</li><li>Up to 8 pages, motion throughout</li><li>Client dashboard &amp; documents</li><li>Support day and night</li></ul>
-        <button class="btn btn-ink plan-pick" type="button">Selected</button>
-      </article>
-      <article class="plan" data-plan="gold">
-        <p class="plan-serial">№ STD 2200</p>
-        <h3>Premium</h3>
-        <p class="plan-finish">Gold finish</p>
-        <p class="plan-price"><strong>₹22,000</strong> <span>one-time</span></p>
-        <p class="plan-line">For brands that want the full experience.</p>
-        <ul><li>Everything in Studio</li><li>3D / WebGL hero experience</li><li>Up to 14 pages</li><li>A named project lead — the founder</li></ul>
-        <button class="btn btn-ghost plan-pick" type="button">Choose Premium</button>
-      </article>
-    </div>
-
-    <div class="panel compare-panel">
-      <p class="w-label">Compare <span class="mini-foot">What each plan includes</span></p>
-      <table class="compare">
-        <tr><td>Business + portfolio pages</td><td>✓</td><td>✓</td><td>✓</td></tr>
-        <tr><td>Client dashboard</td><td>—</td><td>✓</td><td>✓</td></tr>
-        <tr><td>3D / WebGL experience</td><td>—</td><td>—</td><td>✓</td></tr>
-        <tr><td>Revision rounds</td><td>2</td><td>4</td><td>No limit</td></tr>
-        <tr><td>Support day and night</td><td>—</td><td>✓</td><td>✓</td></tr>
-      </table>
-      <p class="panel-foot">Prices are the studio's real floors. Final quote follows the sample.</p>
-    </div>
-  </section>
-
-  <!-- ============ 07 STUDIO ============ -->
-  <section class="chapter" id="studio" data-stage="away">
-    <header class="sec-head"><span class="kick"><i>07</i>The studio</span></header>
-    <div class="beat wide">
-      <h2 class="h-sec">Every project,<br>one <em>screen.</em></h2>
-      <p>Documents, signatures and progress, side by side. The client dashboard this studio actually uses — no chasing on chat.</p>
-    </div>
-
-    <div class="panel app-panel">
-      <header class="panel-head"><span>Client dashboard</span><span class="live"><span class="dot"></span>Live</span><span class="mini-foot">A live demo · every figure illustrative</span></header>
-      <div class="app-grid">
-        <aside class="app-side">
-          <p class="app-hello">Good afternoon,<br><strong>Client</strong></p>
-          <p class="mini-foot">Tuesday · Hyderabad</p>
-          <nav class="app-nav"><span class="on">Home</span><span>Documents</span><span>Progress</span><span>Support</span></nav>
-          <div class="app-total"><span>Total project value</span><strong>₹15,000</strong><span class="mini-foot">Agreed in writing</span></div>
-        </aside>
-        <div class="app-main">
-          <div class="app-cards">
-            <div class="app-stat"><span>Documents</span><strong>4</strong><span class="mini-foot">Initial · Agreement · Invoice · Handover</span></div>
-            <div class="app-stat"><span>Fully signed</span><strong>2 / 4</strong><span class="mini-foot">Both sides sign in the browser</span></div>
-            <div class="app-stat"><span>Signing progress</span><div class="daybar big"><span style="width:50%"></span></div><span class="mini-foot">Invoice needs no signature</span></div>
-          </div>
-          <ul class="feed app-feed">
-            <li><i class="fi">IN</i><div><strong>Initial brief</strong><span>Signed by both sides</span></div><em class="st ok">Signed</em></li>
-            <li><i class="fi">AG</i><div><strong>Agreement</strong><span>Signed by both sides</span></div><em class="st ok">Signed</em></li>
-            <li><i class="fi">IV</i><div><strong>Invoice</strong><span>Items + total · no sign needed</span></div><em class="st held">Issued</em></li>
-            <li><i class="fi">HO</i><div><strong>Handover</strong><span>Unlocks at launch</span></div><em class="st held">Pending</em></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 08 FAQ ============ -->
-  <section class="chapter" id="faq" data-stage="away">
-    <header class="sec-head"><span class="kick"><i>08</i>Questions</span></header>
-    <div class="beat wide">
-      <h2 class="h-sec">Questions,<br><em>answered.</em></h2>
-      <p>The short version: sample first, price in writing, handover in full. Here is the rest.</p>
-    </div>
-    <div class="faq-list" id="faqList">
-      <details><summary>How much does a website cost?</summary><p>From the studio floor of ₹15,000 for a full business site; a basic 4-page version starts at ₹10,000 and the Premium experience at ₹22,000. The final quote follows a free sample, in writing, before any advance.</p></details>
-      <details><summary>Do I see anything before I pay?</summary><p>Yes. The sample comes first — a live link you open on your phone. Only when you approve it do we agree the full build and the advance.</p></details>
-      <details><summary>How long does a build take?</summary><p>A typical business site takes about 7 days after the sample is approved. Bigger experiences take longer, and the dates go into the agreement.</p></details>
-      <details><summary>What do I get at handover?</summary><p>Everything: the site, the files, the accounts and the documents — Initial, Agreement, Invoice and Handover — signed in the client dashboard.</p></details>
-      <details><summary>Can the card really be scanned?</summary><p>Yes. The three QR codes on the back open WhatsApp, Instagram and email. The card on this page is painted from the studio's real silver card.</p></details>
-      <details><summary>What if something breaks after launch?</summary><p>Defects are fixed inside the support window written into your agreement. After that, a small care plan keeps the site maintained.</p></details>
-      <details><summary>How do I start?</summary><p>Flip the coin below and join the list — or message on WhatsApp. The founder replies himself.</p></details>
-    </div>
-    <p class="faq-more">Still curious — <a href="#access">Start a project</a></p>
-  </section>
-
-  <!-- ============ 09 ACCESS ============ -->
-  <section class="chapter finale" id="access" data-stage="finale">
-    <header class="sec-head"><span class="kick"><i>09</i>Early access</span></header>
-    <div class="beat wide center">
-      <h2 class="h-display">Flip for <em>it.</em></h2>
-      <p>Call it in the air. Heads or tails, both land you on the list.</p>
-      <button class="btn btn-ink" id="tossBtn" type="button">Toss the coin</button>
-      <p class="toss-line" id="finaleToss" role="status">Heads you dream it. Tails we build it.</p>
-      <p class="tally" id="tally">Tally, this visit · Heads <strong id="tallyH">0</strong> · Tails <strong id="tallyT">0</strong></p>
-    </div>
-
-    <form class="panel access-form" id="accessForm" novalidate>
-      <header class="panel-head"><span>Start a project</span><span class="serial">№ EA 0026</span></header>
-      <p class="panel-title">Join the project list</p>
-      <label class="w-field">Your name
-        <input type="text" id="accName" placeholder="Your name" autocomplete="name">
-      </label>
-      <label class="w-field">Email or WhatsApp number
-        <input type="text" id="accContact" placeholder="you@example.com">
-      </label>
-      <label class="w-field">Plan
-        <select id="accPlan">
-          <option value="silver">Starter — Silver · ₹10,000</option>
-          <option value="graphite" selected>Studio — Graphite · ₹15,000</option>
-          <option value="gold">Premium — Gold · ₹22,000</option>
-        </select>
-      </label>
-      <button class="btn btn-ink w-cta" type="submit" id="accCta">Join the list</button>
-      <p class="w-note" id="accNote">One reply from the founder. No spam, ever.</p>
-    </form>
-  </section>
+<main id="chapters">
+  <section class="chapter" data-ch="0"><div class="card-text">
+    <div class="num">01 — THE REVEAL</div><h2>Websites people remember.</h2>
+    <p>Two cards floating in one studio space. The silver card is the founder. The orange card is the studio. Scroll — each card steps forward and turns over.</p>
+    <div class="actions"><button data-flip="both">Flip both cards</button></div>
+  </div></section>
+  <section class="chapter" data-ch="1"><div class="card-text">
+    <div class="num">02 — THE FOUNDER CARD</div><h2>Dinesh</h2>
+    <p>Silver card. Colour portrait front with DINESH / MindCurator Studio. Turn it over: the tagline, Hyderabad, phone — and three QR codes for WhatsApp, Instagram and email.</p>
+    <ul><li><b>P</b>+91 93983 59538</li><li><b>E</b>themindcuratorstudio@gmail.com</li><li><b>I</b>@themindcurator_studio</li></ul>
+    <div class="actions"><button data-flip="dinesh">Flip Dinesh's card</button><a class="ghost" href="https://wa.me/919398359538" target="_blank" rel="noopener">WhatsApp</a></div>
+  </div></section>
+  <section class="chapter" data-ch="2"><div class="card-text">
+    <div class="num">03 — THE STUDIO CARD</div><h2>MindCurator Studio</h2>
+    <p>Orange front, script wordmark, STUDIO in white. Black back: Merugu Dinesh Kumar, Founder — MindCurator Studio, with phone, email, Instagram and Hyderabad / India.</p>
+    <ul><li><b>P</b>+91 93983 59538</li><li><b>E</b>themindcuratorstudio@gmail.com</li><li><b>I</b>@themindcurator_studio</li><li><b>A</b>Hyderabad / India</li></ul>
+    <div class="actions"><button data-flip="studio">Flip the studio card</button><a class="ghost" href="https://instagram.com/themindcurator_studio" target="_blank" rel="noopener">Instagram</a></div>
+  </div></section>
+  <section class="chapter" data-ch="3"><div class="card-text">
+    <div class="num">04 — SAY HELLO</div><h2>We curate your business into a website people remember.</h2>
+    <p>Web Designer · Portfolios · Business Websites. Start with a free sample — see it first, pay only if you love it.</p>
+    <div class="actions"><a href="https://wa.me/919398359538?text=Hi%20MindCurator%20Studio%2C%20I%20want%20a%20website" target="_blank" rel="noopener">WhatsApp</a><a class="ghost" href="mailto:themindcuratorstudio@gmail.com">Email</a><a class="ghost" href="tel:+919398359538">Call</a></div>
+  </div></section>
 </main>
-
-<footer class="footer">
-  <p class="foot-brand">MINDCURATOR</p>
-  <p class="foot-line">Heads you dream it. Tails we build it.</p>
-  <p class="foot-note">MindCurator Studio is a sole proprietorship in Hyderabad, India. Every price on this page is the studio's real floor; final quotes follow a free sample, in writing. This page is a live 3D concept built in our own code.</p>
-  <p class="foot-meta">© 2026 MindCurator Studio · Merugu Dinesh Kumar, Founder · themindcuratorstudio@gmail.com · +91 93983 59538</p>
-</footer>
-
-<script src="assets/qrcode.js"></script>
-<script src="widgets.js"></script>
+<div id="fallback">
+  <h2>Dinesh — tap to flip</h2>
+  <div class="flip" onclick="this.classList.toggle('flipped')"><div class="in"><img src="assets/cards/dinesh-front.jpg" alt="Dinesh card front"><img class="b" src="assets/cards/dinesh-back.jpg" alt="Dinesh card back"></div></div>
+  <h2>MindCurator Studio — tap to flip</h2>
+  <div class="flip" onclick="this.classList.toggle('flipped')"><div class="in"><img src="assets/cards/studio-front.jpg" alt="Studio card front"><img class="b" src="assets/cards/studio-back.jpg" alt="Studio card back"></div></div>
+</div>
+<div id="hint">Scroll to reveal · Move to tilt · Tap a card to flip</div>
+<footer>MindCurator Studio · Hyderabad / India · Websites people remember</footer>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="stage.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const stageEl = document.getElementById('stage');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'}); }
+catch(e){ document.getElementById('fallback').classList.add('show'); stageEl.remove(); document.getElementById('chapters').style.display='none'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stageEl.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0c0c0d,12,26);
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, .1, 100); camera.position.set(0,0,11);
+scene.add(new THREE.AmbientLight(0xffffff,.55));
+const key = new THREE.DirectionalLight(0xffffff,2.2); key.position.set(4,6,7); scene.add(key);
+const rim = new THREE.DirectionalLight(0xf96a00,1.5); rim.position.set(-6,2,-4); scene.add(rim);
+const fill = new THREE.PointLight(0xbfd4ff,18,30); fill.position.set(0,-4,5); scene.add(fill);
+let dust;
+{ const n=420, pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){ pos[i*3]=(Math.random()-.5)*22; pos[i*3+1]=(Math.random()-.5)*13; pos[i*3+2]=-4-Math.random()*7; }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  dust = new THREE.Points(g, new THREE.PointsMaterial({color:0xf96a00,size:.045,transparent:true,opacity:.55})); scene.add(dust); }
+function cardTexture(url){ return new Promise((res,rej)=>{ const img=new Image();
+  img.onload=()=>{ const c=document.createElement('canvas'); c.width=1024; c.height=600; const x=c.getContext('2d');
+    x.beginPath(); x.roundRect(0,0,1024,600,54); x.clip(); x.drawImage(img,0,0,1024,600);
+    const s=x.createLinearGradient(0,0,1024,600); s.addColorStop(0,'rgba(255,255,255,.14)'); s.addColorStop(.45,'rgba(255,255,255,0)'); s.addColorStop(1,'rgba(0,0,0,.10)');
+    x.fillStyle=s; x.fillRect(0,0,1024,600);
+    const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=renderer.capabilities.getMaxAnisotropy(); res(t); };
+  img.onerror=rej; img.src=url; }); }
+function makeCard(front,back,edge){ const group=new THREE.Group(); const W=3.55,H=2.08,D=.055;
+  group.add(new THREE.Mesh(new RoundedBoxGeometry(W,H,D,5,.055), new THREE.MeshPhysicalMaterial({color:edge,metalness:.65,roughness:.32,clearcoat:.7,clearcoatRoughness:.25})));
+  const geo=new THREE.PlaneGeometry(W-.015,H-.015), mat=map=>new THREE.MeshPhysicalMaterial({map,metalness:.12,roughness:.38,clearcoat:.8,clearcoatRoughness:.2});
+  const f=new THREE.Mesh(geo,mat(front)); f.position.z=D/2+.002; group.add(f);
+  const b=new THREE.Mesh(geo,mat(back)); b.position.z=-D/2-.002; b.rotation.y=Math.PI; group.add(b);
+  group.userData={flip:0,flipTarget:0}; scene.add(group); return group; }
+const [dF,dB,sF,sB]=await Promise.all([cardTexture('assets/cards/dinesh-front.jpg'),cardTexture('assets/cards/dinesh-back.jpg'),cardTexture('assets/cards/studio-front.jpg'),cardTexture('assets/cards/studio-back.jpg')]);
+const dinesh=makeCard(dF,dB,0xb9b9be), studio=makeCard(sF,sB,0x1a1a1a), cards=[dinesh,studio];
+const narrow=()=>innerWidth<700;
+function poses(ch){ const n=narrow();
+  if(ch===0) return n?[{x:0,y:1.45,z:0,r:0},{x:0,y:-1.55,z:0,r:0}]:[{x:-1.2,y:.95,z:0,r:.14},{x:2.9,y:.95,z:0,r:-.14}];
+  if(ch===1) return n?[{x:0,y:.75,z:2.2,r:Math.PI},{x:0,y:-2.6,z:-2,r:0}]:[{x:1.15,y:.55,z:1.6,r:Math.PI},{x:3.6,y:-.6,z:-3,r:-.3}];
+  if(ch===2) return n?[{x:0,y:-2.6,z:-2,r:0},{x:0,y:.75,z:2.2,r:Math.PI}]:[{x:-3.6,y:-.6,z:-3,r:.3},{x:1.15,y:.55,z:1.6,r:Math.PI}];
+  return n?[{x:0,y:1.9,z:-1.5,r:0},{x:0,y:-.4,z:-1.5,r:0}]:[{x:-2.3,y:1.5,z:-1.2,r:.2},{x:2.3,y:1.5,z:-1.2,r:-.2}]; }
+let chapter=0;
+const chapterEls=[...document.querySelectorAll('.chapter')], navBtns=[...document.querySelectorAll('header nav button')];
+new IntersectionObserver(es=>{ es.forEach(e=>{ e.target.classList.toggle('in',e.isIntersecting);
+  if(e.isIntersecting){ chapter=+e.target.dataset.ch; navBtns.forEach((b,i)=>b.classList.toggle('on',i===chapter)); } }); },{threshold:.55})
+  .observe && chapterEls.forEach(el=>new IntersectionObserver(es=>{es.forEach(e=>{e.target.classList.toggle('in',e.isIntersecting); if(e.isIntersecting){chapter=+e.target.dataset.ch; navBtns.forEach((b,i)=>b.classList.toggle('on',i===chapter));}});},{threshold:.55}).observe(el));
+navBtns.forEach((b,i)=>b.addEventListener('click',()=>chapterEls[i].scrollIntoView({behavior:'smooth'})));
+document.querySelectorAll('[data-flip]').forEach(btn=>btn.addEventListener('click',()=>{ const w=btn.dataset.flip;
+  if(w==='both'||w==='dinesh') dinesh.userData.flipTarget+=Math.PI;
+  if(w==='both'||w==='studio') studio.userData.flipTarget+=Math.PI; }));
+let tiltX=0,tiltY=0;
+addEventListener('pointermove',e=>{ tiltY=(e.clientX/innerWidth-.5)*.5; tiltX=(e.clientY/innerHeight-.5)*.35; });
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let downAt=0,downX=0;
+renderer.domElement.addEventListener('pointerdown',e=>{ downAt=performance.now(); downX=e.clientX; });
+renderer.domElement.addEventListener('pointerup',e=>{ if(performance.now()-downAt>260||Math.abs(e.clientX-downX)>8) return;
+  ptr.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ptr,camera);
+  const hit=ray.intersectObjects(cards,true)[0];
+  if(hit){ let g=hit.object; while(g.parent&&!cards.includes(g)) g=g.parent; g.userData.flipTarget+=Math.PI; } });
+let revealed=false,revealT=0;
+document.getElementById('enterBtn').addEventListener('click',()=>{ document.getElementById('gate').classList.add('open'); revealed=true; });
+const clock=new THREE.Clock();
+(function tick(){ requestAnimationFrame(tick); const t=clock.getElapsedTime();
+  if(revealed) revealT=Math.min(1,revealT+.025);
+  const ease=1-Math.pow(1-revealT,3), P=poses(chapter);
+  cards.forEach((card,i)=>{ const p=P[i],u=card.userData;
+    card.position.x+=(p.x-card.position.x)*.09;
+    card.position.y+=(p.y-(1-ease)*7+Math.sin(t*1.1+i*2.1)*.07-card.position.y)*.09;
+    card.position.z+=(p.z-card.position.z)*.09;
+    u.flip+=(u.flipTarget-u.flip)*.09;
+    card.rotation.y+=((p.r+u.flip+tiltY*.7+Math.sin(t*.5+i)*.03)-card.rotation.y)*.06;
+    card.rotation.x+=((tiltX*.6+Math.cos(t*.4+i)*.02)-card.rotation.x)*.06;
+    card.rotation.z=Math.sin(t*.6+i*1.7)*.015; });
+  dust.rotation.y=t*.012; renderer.render(scene,camera); })();
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+</script>
 </body>
 </html>
